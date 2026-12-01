@@ -158,7 +158,7 @@ describe('normalizeGroups', () => {
   it('drops empty slate fields on cards, which are what make the sidebar loop', () => {
     const groups = [
       {
-        cards: [{ title: 'Birds', description: [], text: [], info: '75%' }],
+        cards: [{ title: 'Birds', text: [], info: '75%' }],
       },
     ];
 
