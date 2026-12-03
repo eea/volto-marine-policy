@@ -1,6 +1,6 @@
 {
   "name": "@eeacms/volto-marine-policy",
-  "version": "3.0.10",
+  "version": "3.1.0",
   "description": "@eeacms/volto-marine-policy: Volto add-on",
   "main": "src/index.js",
   "author": "European Environment Agency: IDM2 A-Team",
@@ -37,7 +37,7 @@
     "@eeacms/volto-eea-design-system": "*",
     "@eeacms/volto-eea-website-theme": "*",
     "@eeacms/volto-embed": "*",
-    "@eeacms/volto-globalsearch": "^2.0.0",
+    "@eeacms/volto-globalsearch": "^5.0.0",
     "@eeacms/volto-metadata-block": "*",
     "@eeacms/volto-openlayers-map": "2.0.1",
     "@eeacms/volto-workflow-progress": "*",
