@@ -1306,17 +1306,23 @@
 
   // While a column is pinned, the table's own left border steps aside and the
   // first pinned column above draws the edge instead — at every scroll position,
-  // never only once scrolled. The table keeps its 1px border box (transparent,
-  // not removed) so pinning does not shift the columns.
+  // never only once scrolled.
   //
-  // The old design leaned on the table border at the origin (the pseudo element
-  // only appeared once `is-scrolled` was set). That is not an option: with
-  // sticky cells present, Chromium does not reliably repaint a collapsed table
-  // border after the box has been scrolled horizontally — on a fractional page
-  // offset the left border stays gone after scrolling back to the origin, which
-  // read as the pinned column losing its edge.
+  // The border is removed, not merely made transparent: a transparent border
+  // still occupies its 1px, so the pinned cell would sit 1px right of the table
+  // edge at the origin but flush with it once stuck — and the edge would jump a
+  // pixel every time the table crosses the origin (it reads as the pinned column
+  // shaking while scrolling). With the border gone, the cell's natural position
+  // and its stuck position are the same, and the edge stays put.
+  //
+  // The edge must not lean on the table border at the origin anyway (the old
+  // `is-scrolled` toggle did): with sticky cells present, Chromium does not
+  // reliably repaint a collapsed table border after the box has been scrolled
+  // horizontally — on a fractional page offset the left border stays gone after
+  // scrolling back to the origin, which read as the pinned column losing its
+  // edge.
   .msfd-table-frame.has-pin table.msfd-table {
-    border-left-color: transparent;
+    border-left: none;
   }
 
   .msfd-group table.msfd-table {
