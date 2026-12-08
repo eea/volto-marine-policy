@@ -474,8 +474,14 @@ const useEdgeCue = () => {
 
     const update = () => {
       const max = node.scrollWidth - node.clientWidth;
+      // The start edge flips as soon as the first pixel of content leaves the
+      // box: the table's own 1px left border occupies content x in [0, 1), so
+      // from scrollLeft >= 1 it is fully clipped and the pinned column has to
+      // draw the edge instead. A looser threshold (say > 1) would leave a dead
+      // zone where neither the table border nor the pinned column's edge is
+      // drawn, and the left border vanishes when a scroll gesture ends there.
       const next = {
-        start: node.scrollLeft > 1,
+        start: node.scrollLeft > 0,
         end: max > 1 && node.scrollLeft < max - 1,
       };
 
@@ -592,9 +598,16 @@ const PinHint = ({ onDismiss }) => (
 // instead of travelling with the table, and are `pointer-events: none` so they
 // never swallow a click on the cell underneath.
 //
-// `is-scrolled` tells the stylesheet the table is no longer at its left edge:
-// the table's own left border has scrolled out of view by then, so the pinned
-// columns have to draw their own edges.
+// `is-scrolled` tells the stylesheet the table is no longer at its left edge,
+// which is what fades in the left cue. It flips at the first pixel of scroll.
+//
+// `has-pin` tells the stylesheet a column is pinned: the table's own left
+// border then steps aside and the first pinned column draws the edge instead,
+// at every scroll position. The edge must not depend on the table's border at
+// the origin: with sticky cells present, Chromium does not reliably repaint a
+// collapsed table border after the box has been scrolled horizontally (on a
+// fractional page offset the left border stays gone after scrolling back),
+// which read as the pinned column losing its edge.
 /* eslint-disable jsx-a11y/no-noninteractive-tabindex -- `role="region"` plus
    `tabIndex={0}` is the blessed pattern for a scrollable region (it is what
    makes the box scrollable with the keyboard); the rule only knows about
@@ -604,6 +617,7 @@ const TableScrollFrame = ({
   children,
   showPinHint,
   onDismissPinHint,
+  hasPin,
 }) => {
   const { frameRef, scrollRef, edges, stickyWidth, scrollbarHeight } =
     useEdgeCue();
@@ -611,9 +625,9 @@ const TableScrollFrame = ({
   return (
     <div
       ref={frameRef}
-      className={`msfd-table-frame${edges.start ? ' is-scrolled' : ''}${
-        showPinHint ? ' is-hinting' : ''
-      }`}
+      className={`msfd-table-frame${hasPin ? ' has-pin' : ''}${
+        edges.start ? ' is-scrolled' : ''
+      }${showPinHint ? ' is-hinting' : ''}`}
       style={{
         '--msfd-sticky-width': `${stickyWidth}px`,
         '--msfd-scrollbar-height': `${scrollbarHeight}px`,
@@ -752,6 +766,7 @@ const ExplorerTable = ({
                   label={SCROLL_LABEL}
                   showPinHint={pinHint && groupIndex === 0}
                   onDismissPinHint={dismissPinHint}
+                  hasPin={pinState.count > 0}
                 >
                   <table className="msfd-table">
                     <thead>
@@ -795,6 +810,7 @@ const ExplorerTable = ({
         label={SCROLL_LABEL}
         showPinHint={pinHint}
         onDismissPinHint={dismissPinHint}
+        hasPin={pinState.count > 0}
       >
         <table className="msfd-table">
           <thead>

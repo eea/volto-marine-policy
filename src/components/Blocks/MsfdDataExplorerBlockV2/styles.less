@@ -1304,21 +1304,29 @@
     }
   }
 
-  // At the origin the table's own left border is still on screen, so the first
-  // pinned column would only double it. Once scrolled, the border has left with
-  // the content and the edge above takes over.
-  .msfd-table-frame:not(.is-scrolled) table.msfd-table {
-    th.msfd-pinned.is-pinned-first::before,
-    td.msfd-pinned.is-pinned-first::before {
-      display: none;
-    }
+  // While a column is pinned, the table's own left border steps aside and the
+  // first pinned column above draws the edge instead — at every scroll position,
+  // never only once scrolled. The table keeps its 1px border box (transparent,
+  // not removed) so pinning does not shift the columns.
+  //
+  // The old design leaned on the table border at the origin (the pseudo element
+  // only appeared once `is-scrolled` was set). That is not an option: with
+  // sticky cells present, Chromium does not reliably repaint a collapsed table
+  // border after the box has been scrolled horizontally — on a fractional page
+  // offset the left border stays gone after scrolling back to the origin, which
+  // read as the pinned column losing its edge.
+  .msfd-table-frame.has-pin table.msfd-table {
+    border-left-color: transparent;
   }
 
   .msfd-group table.msfd-table {
     border: none;
 
-    // The group itself is a bordered box that does not scroll with the table, so
-    // its left edge is already on screen: a second one here would double it.
+    // The group itself is a bordered box that does not scroll with the table,
+    // so its left edge is already on screen at every scroll position: a second
+    // one here would double it. The table has no border of its own to step
+    // aside (`has-pin` above finds nothing to turn transparent), so the pinned
+    // column simply leans on the group's edge.
     th.msfd-pinned.is-pinned-first::before,
     td.msfd-pinned.is-pinned-first::before {
       display: none;
