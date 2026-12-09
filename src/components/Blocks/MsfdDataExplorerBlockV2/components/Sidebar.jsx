@@ -18,6 +18,15 @@ const Sidebar = ({ article, cycle, onSelectCycle }) => {
   const activeArticle = MSFD_ARTICLES.find((item) => item.slug === article);
   const period = getPeriodConfig(article);
 
+  // The closed control shows the active article, e.g.
+  // "Article 9 - Good Environmental Status"; the combined 13/14 entry reads
+  // "Article 13 & 14 Programmes of Measures & Exceptions".
+  const activeLabel = activeArticle
+    ? `Article ${activeArticle.number.replace(' / ', ' & ')} ${
+        activeArticle.number.includes('/') ? '' : '- '
+      }${activeArticle.label}`
+    : 'Select an article';
+
   return (
     <aside className="msfd-sidebar">
       <nav
@@ -33,11 +42,7 @@ const Sidebar = ({ article, cycle, onSelectCycle }) => {
           aria-controls="msfd-articles-list"
           onClick={() => setArticlesOpen((open) => !open)}
         >
-          <span className="msfd-sidebar-toggle-text">
-            {activeArticle
-              ? `Article ${activeArticle.number} - ${activeArticle.label}`
-              : 'Select an article'}
-          </span>
+          <span className="msfd-sidebar-toggle-text">{activeLabel}</span>
           <Icon name={articlesOpen ? 'dropdown reverse' : 'dropdown'} />
         </button>
 
@@ -57,7 +62,10 @@ const Sidebar = ({ article, cycle, onSelectCycle }) => {
                     aria-current={active ? 'page' : undefined}
                     onClick={() => setArticlesOpen(false)}
                   >
-                    <Icon name={active ? 'caret down' : 'caret right'} />
+                    <Icon
+                      className="msfd-articles-icon"
+                      name={active ? 'caret down' : 'caret right'}
+                    />
                     <span className="msfd-articles-number">
                       Article {item.number}
                     </span>

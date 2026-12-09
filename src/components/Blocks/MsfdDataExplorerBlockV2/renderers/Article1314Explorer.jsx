@@ -60,16 +60,12 @@ const SECTIONS = [
     codeKey: 'MeasureCode',
     nameKey: 'MeasureName',
     // the implementation status is the state of a measure: it becomes the
-    // card badge and colours the card
+    // card badge and colours the card. It is deliberately not a chip as well:
+    // one value should not appear twice on the same card.
     statusKey: 'ImplementationStatus',
-    // matches the mockup's chip row:
-    // "Category 2.b - New measure - D10 Marine litter - Started"
-    chipKeys: [
-      'MeasureCategory',
-      'UpdateType',
-      'GEScomponent',
-      'ImplementationStatus',
-    ],
+    // the chip row carries the values the badge does not:
+    // "Category 2.b - New measure - D10 Marine litter"
+    chipKeys: ['MeasureCategory', 'UpdateType', 'GEScomponent'],
     // the mockup carries the record kind as a small category title; there is
     // no per-record kind column, so it is a constant per section
     meta: {
@@ -85,11 +81,12 @@ const SECTIONS = [
     codeKey: 'Exception_code',
     nameKey: 'Exception_name',
     // the exception type is the state of an exception: it becomes the card
-    // badge and colours the card
+    // badge and colours the card. It is deliberately not a chip as well:
+    // one value should not appear twice on the same card.
     statusKey: 'ExceptionType',
-    // matches the mockup's chip row:
+    // the chip row carries the values the badge does not:
     // "Art. 14(1)(e) - D6/D1 - GES expected 2034-2040"
-    chipKeys: ['ExceptionType', 'GEScomponent', 'GESachieved'],
+    chipKeys: ['GEScomponent', 'GESachieved'],
     meta: {
       title: 'EXCEPTION',
       statusColors: EXCEPTION_TYPE_COLORS,

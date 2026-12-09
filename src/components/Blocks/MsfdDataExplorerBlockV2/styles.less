@@ -47,8 +47,7 @@
 // design system, written out with literal alpha because the tokens express it as
 // `calc()` inside `hsla()`, which not every browser EEA targets accepts — an
 // unsupported value would silently drop the shadow instead of degrading.
-@msfd-shadow:
-  0 3px 5px -2px fade(@blue-grey-6, 4%),
+@msfd-shadow: 0 3px 5px -2px fade(@blue-grey-6, 4%),
   0 7px 14px -5px fade(@blue-grey-6, 6%);
 @msfd-shadow-thumb: 0 1px 2px -1px fade(@blue-grey-6, 10%);
 // Range slider geometry: the thumb is a circle whose centre is the value, so the
@@ -104,6 +103,7 @@
 // The pulse that points at the pin checkboxes while the hint is up. Declared at
 // the top level so it is emitted once, not per nesting level.
 @keyframes msfd-pin-pulse {
+
   0%,
   100% {
     box-shadow: 0 0 0 0 fade(@msfd-link, 0%);
@@ -430,7 +430,7 @@
     cursor: pointer;
     gap: @space-1;
 
-    > i.icon {
+    >i.icon {
       position: absolute;
       top: 50%;
       right: @space-3;
@@ -1190,20 +1190,16 @@
       // as the pinned columns casting a shadow over the cells sliding
       // underneath. With nothing pinned it just shades the left edge.
       left: var(--msfd-sticky-width, 0);
-      background: linear-gradient(
-        to right,
-        @msfd-scroll-cue,
-        fade(@msfd-scroll-cue, 0%)
-      );
+      background: linear-gradient(to right,
+          @msfd-scroll-cue,
+          fade(@msfd-scroll-cue, 0%));
     }
 
     &.is-right {
       right: 0;
-      background: linear-gradient(
-        to left,
-        @msfd-scroll-cue,
-        fade(@msfd-scroll-cue, 0%)
-      );
+      background: linear-gradient(to left,
+          @msfd-scroll-cue,
+          fade(@msfd-scroll-cue, 0%));
     }
   }
 
@@ -1296,6 +1292,7 @@
   // That is the only feedback a table that fits the viewport can give, since
   // nothing moves when such a column is pinned.
   table.msfd-table {
+
     th.msfd-pinned.is-pinned-first::before,
     td.msfd-pinned.is-pinned-first::before,
     th.msfd-pinned.is-pinned-last::after,
@@ -1344,7 +1341,7 @@
     border: @border-size-1 solid @msfd-border;
   }
 
-  .msfd-group + .msfd-group {
+  .msfd-group+.msfd-group {
     margin-top: @space-6;
   }
 
@@ -1520,7 +1517,7 @@
   // features as bullets underneath, plus a Show more/less control when the
   // cell holds more items than the column's maxItems.
   .msfd-cell-grouped {
-    .msfd-cell-group + .msfd-cell-group {
+    .msfd-cell-group+.msfd-cell-group {
       margin-top: @space-2;
     }
 
@@ -2004,7 +2001,9 @@
   .msfd-articles-link {
     display: flex;
     width: 100%;
-    align-items: center;
+    // the number and the label stack into two rows (top aligned with the
+    // caret), so the label has the full width left of the icon
+    align-items: flex-start;
     padding: @space-2 @space-3;
     border: none;
     background: transparent;
@@ -2038,12 +2037,25 @@
     font-weight: @font-weight-7;
   }
 
+  // The number and the label stack into two rows: "Article 13 / 14" over
+  // "Programmes of Measures & Exceptions" for the combined entry, the same
+  // shape for the single article entries.
+  .msfd-articles-number,
   .msfd-articles-label {
+    display: block;
     overflow: hidden;
     min-width: 0;
-    flex: 1;
+    max-width: 100%;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .msfd-articles-label {
+    color: @msfd-muted;
+  }
+
+  .msfd-articles-item.is-active .msfd-articles-label {
+    color: inherit;
   }
 }
 
@@ -2056,7 +2068,7 @@
     border-bottom: @border-size-1 solid @msfd-border;
   }
 
-  .msfd-record-section + .msfd-record-section {
+  .msfd-record-section+.msfd-record-section {
     margin-top: @space-6;
   }
 
@@ -2090,7 +2102,7 @@
     min-width: 0;
     overflow: hidden;
     border: @border-size-1 solid @grey-2;
-    border-radius: @msfd-radius;
+    // border-radius: @msfd-radius;
     background: @msfd-surface;
 
     &.has-accent {
@@ -2151,12 +2163,12 @@
     align-self: center;
     // long labels (e.g. "Overriding public interest") wrap instead of
     // pushing the card wider than its section
-    max-width: 12em;
+    width: 9em;
     padding: @space-1 @space-3;
     border: @border-size-1 solid var(--msfd-status-color, @msfd-border);
-    border-radius: @msfd-radius;
-    background: @msfd-surface;
-    color: var(--msfd-status-color, @msfd-heading);
+    // border-radius: @msfd-radius;
+    color: @msfd-surface;
+    background: var(--msfd-status-color, @msfd-heading);
     font-size: @msfd-font-meta;
     font-weight: @font-weight-6;
     line-height: @font-lineheight-1;
@@ -2180,13 +2192,27 @@
   }
 
   .msfd-record-card-chips {
+    // one row only, never overflowing the card: the chips keep their
+    // content width up to a third of the row (a long value is cut with an
+    // ellipsis there) and grow past that cap into the empty space left by
+    // the shorter chips.
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: @space-2;
+    overflow: hidden;
 
     // Tag/chip token: supplementary background, deep blue-grey text,
-    // 0px radius, 4px padding.
+    // 0px radius, 4px padding. The sizing is content smart:
+    // - `flex: 1 auto` sizes a chip to its text and lets it grow into
+    //   whatever space the row has left,
+    // - `min-width: 0` is what makes the cap bite: a chip whose text is
+    //   longer than 33% shrinks down to the cap (and `.msfd-chip-text`,
+    //   with the ellipsis rules shared with the filter chips, cuts it),
+    //   while a chip that fits keeps its width and shares the rest.
     .msfd-chip {
+      // flex: 1 auto;
+      // min-width: 0;
+      // max-width: 33%;
       margin: 0;
       padding: @space-1;
       border: none;
@@ -2195,6 +2221,10 @@
       color: @msfd-text;
       font-size: @msfd-font-meta;
       line-height: @font-lineheight-1;
+
+      >.msfd-chip-text {
+        min-width: 0;
+      }
     }
 
     @media (max-width: 767px) {

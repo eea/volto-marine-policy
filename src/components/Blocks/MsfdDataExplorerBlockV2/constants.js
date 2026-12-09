@@ -134,15 +134,18 @@ export const MSFD_ARTICLES = [
     label: 'Monitoring Programmes',
     page: 'article-11',
   },
+  // Articles 13 and 14 are one entry in the sidebar: both article pages host
+  // the same combined explorer (measures + exceptions), so there is a single
+  // page to navigate to (article-13) and the label names both articles. The
+  // `number`/`label` are rendered as two stacked rows (see styles.less).
+  // (The mockup labels the exceptions "Article 15", but the MSFD exceptions
+  // are reported under Article 14 - see ARTICLE_IDS / schema.jsx.)
   {
     slug: 'programmes-of-measures-progress-of-pom',
-    number: '13',
-    label: 'Programmes of Measures',
+    number: '13 / 14',
+    label: 'Programmes of Measures & Exceptions',
     page: 'article-13',
   },
-  // The mockup labels this "Article 15", but the MSFD exceptions are reported
-  // under Article 14 (see ARTICLE_IDS / schema.jsx).
-  { slug: 'exceptions', number: '14', label: 'Exceptions', page: 'article-14' },
   {
     slug: 'datasets-used',
     number: '19.3',
