@@ -21,6 +21,8 @@ const GROUP_ICONS = {
   unit: 'tint',
   legislation: 'balance scale',
   time: 'calendar',
+  'programmes-of-measures': 'tasks',
+  exceptions: 'warning sign',
 };
 const DEFAULT_GROUP_ICON = 'filter';
 
@@ -87,6 +89,9 @@ const FilterPanel = ({
   onClearFacet,
   onInvert,
   onReset,
+  // Optional node rendered above the facet bands, inside the panel body
+  // (e.g. the record type toggles of the combined Article 13/14 explorer).
+  lead,
 }) => {
   const groups = React.useMemo(() => groupFacets(filters), [filters]);
   // One chip per removable value, so the badge counts what the user can see
@@ -125,6 +130,8 @@ const FilterPanel = ({
         <PanelLoader />
       ) : (
         <div className="msfd-filters-body">
+          {lead ? <div className="msfd-filters-lead">{lead}</div> : null}
+
           {groups.map((group) => (
             <section
               key={group.key}

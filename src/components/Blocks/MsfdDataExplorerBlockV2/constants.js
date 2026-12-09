@@ -38,6 +38,13 @@ export const ARTICLE9_PERIODS = [
 // Information types of Article 19.3 (Datasets used). The article has no
 // reporting cycle: each type is served by its own backend provider (the API
 // reuses the `cycle` query parameter for it).
+// Reporting period of Articles 13/14: the 2024 exercise is the only one so
+// far. Both article pages host the same combined explorer (measures +
+// exceptions), so they share this config.
+export const ARTICLE1314_PERIODS = [
+  { value: '2024', text: '2024 reporting exercise' },
+];
+
 export const ARTICLE19_INFORMATION_TYPES = [
   { value: '2024', text: '2024 Article 8' },
   { value: '2020', text: '2020 Article 11 Monitoring programmes' },
@@ -59,6 +66,14 @@ export const PERIOD_CONFIG = {
     heading: 'Reporting period',
     options: ARTICLE9_PERIODS,
   },
+  'programmes-of-measures-progress-of-pom': {
+    heading: 'Reporting period',
+    options: ARTICLE1314_PERIODS,
+  },
+  exceptions: {
+    heading: 'Reporting period',
+    options: ARTICLE1314_PERIODS,
+  },
   'datasets-used': {
     heading: 'Information type',
     options: ARTICLE19_INFORMATION_TYPES,
@@ -74,6 +89,8 @@ export const ARTICLE_DEFAULT_CYCLE = {
   'marine-units': '2024',
   'competent-authorities': '2012',
   'determination-of-good-environmental-status': '2024',
+  'programmes-of-measures-progress-of-pom': '2024',
+  exceptions: '2024',
   'datasets-used': '2024',
 };
 

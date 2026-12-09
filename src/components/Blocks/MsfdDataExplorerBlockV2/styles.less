@@ -2046,3 +2046,189 @@
     white-space: nowrap;
   }
 }
+
+// -- combined Article 13/14 explorer -------------------------------------
+// The record type toggles sit above the facet bands, inside the Filters
+// panel, and each result section is a titled list of record cards.
+.msfd-explorer-v2 {
+  .msfd-filters-lead {
+    padding: @space-4;
+    border-bottom: @border-size-1 solid @msfd-border;
+  }
+
+  .msfd-record-section + .msfd-record-section {
+    margin-top: @space-6;
+  }
+
+  .msfd-record-section-title {
+    margin: 0 0 @space-3;
+    color: @msfd-heading;
+    font-size: @msfd-font-data;
+    font-weight: @font-weight-7;
+    line-height: @font-lineheight-0;
+  }
+
+  .msfd-record-cards {
+    display: grid;
+    gap: @space-3;
+  }
+
+  // EEA Design System: sharp corners (0px), no shadows; the card is drawn
+  // with a 1px border, and the accent stripe (when the section declares one)
+  // marks the leading edge.
+  .msfd-record-card {
+    border: @border-size-1 solid @grey-2;
+    border-radius: 0;
+    background: @msfd-surface;
+
+    &.has-accent {
+      border-left: 4px solid var(--msfd-card-accent, @msfd-heading);
+    }
+  }
+
+  .msfd-record-card-header {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: @space-3 @space-4;
+    border: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    gap: @space-4;
+    text-align: left;
+
+    &:hover .msfd-record-card-heading {
+      color: @msfd-link;
+    }
+
+    &:focus-visible {
+      outline: 0.2rem solid @blue-2;
+      outline-offset: -2px;
+    }
+
+    i.icon {
+      flex: none;
+      align-self: center;
+      margin: 0;
+      color: @msfd-muted;
+      font-size: @font-size-0;
+    }
+  }
+
+  // The section's constant category title ("MEASURE" / "EXCEPTION"): the
+  // label style from the type scale (12px, 500, tracked, uppercase).
+  .msfd-record-card-title {
+    flex: none;
+    align-self: flex-start;
+    padding-top: @space-05;
+    color: @msfd-muted;
+    font-size: @msfd-font-meta;
+    font-weight: @font-weight-5;
+    letter-spacing: @font-letterspacing-4;
+    line-height: @font-lineheight-1;
+    text-transform: uppercase;
+  }
+
+  .msfd-record-card-summary {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: @space-2;
+  }
+
+  .msfd-record-card-heading {
+    min-width: 0;
+    color: @blue-6;
+    font-size: @msfd-font-prose;
+    font-weight: @font-weight-7;
+    line-height: @font-lineheight-2;
+  }
+
+  .msfd-record-card-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: @space-2;
+
+    // Tag/chip token: supplementary background, deep blue-grey text,
+    // 0px radius, 4px padding.
+    .msfd-chip {
+      margin: 0;
+      padding: @space-1;
+      border: none;
+      border-radius: 0;
+      background: @grey-1;
+      color: @msfd-text;
+      font-size: @msfd-font-meta;
+      line-height: @font-lineheight-1;
+    }
+
+    @media (max-width: 767px) {
+      display: none;
+    }
+  }
+
+  .msfd-record-card-body {
+    padding: 0 @space-4 @space-4;
+    overflow-x: auto;
+
+    // hairline between the header and the expanded record, inset so it does
+    // not touch the card edges
+    .msfd-record-detail {
+      border-top: @border-size-1 solid @grey-2;
+      padding-top: @space-3;
+    }
+  }
+
+  // The expanded record: one label/value row per column.
+  .msfd-record-detail {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: @space-2 @space-3;
+      border-top: @border-size-1 solid @msfd-border;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      width: 260px;
+      color: @msfd-heading;
+      font-size: @msfd-font-data;
+      font-weight: @font-weight-7;
+    }
+
+    td {
+      color: @msfd-text;
+      font-size: @msfd-font-data;
+      overflow-wrap: anywhere;
+
+    }
+
+    .msfd-record-empty {
+      color: @msfd-muted;
+    }
+
+    // Multi-valued cells render as a bulleted list, one item per packed
+    // token (the serializer guarantees plain text items).
+    .msfd-record-detail-list {
+      padding-left: @space-4;
+      margin: 0;
+
+      li {
+        margin: 0 0 @space-05;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+    }
+
+    tr:first-child th,
+    tr:first-child td {
+      border-top: none;
+    }
+  }
+}
