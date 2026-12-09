@@ -2070,15 +2070,27 @@
 
   .msfd-record-cards {
     display: grid;
+    // `minmax(0, 1fr)` rather than the implicit `auto` column: a single
+    // long word in a card heading must wrap inside the section instead of
+    // widening the grid track past it.
+    grid-template-columns: minmax(0, 1fr);
     gap: @space-3;
+    min-width: 0;
   }
 
-  // EEA Design System: sharp corners (0px), no shadows; the card is drawn
-  // with a 1px border, and the accent stripe (when the section declares one)
-  // marks the leading edge.
+  // EEA Design System: the card is drawn with a 1px border (the mockup's
+  // soft shadow is replaced by the border + @msfd-radius), and the accent
+  // stripe marks the leading edge. The stripe colour encodes the record's
+  // status (see RecordCards / statusColor), so it is data driven, not
+  // decorative.
   .msfd-record-card {
+    box-sizing: border-box;
+    // never wider than the record section it sits in, whatever the content
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
     border: @border-size-1 solid @grey-2;
-    border-radius: 0;
+    border-radius: @msfd-radius;
     background: @msfd-surface;
 
     &.has-accent {
@@ -2130,6 +2142,27 @@
     text-transform: uppercase;
   }
 
+  // The record's state badge (implementation status / exception type). It is
+  // painted with the same colour as the card's accent stripe, so the stripe
+  // and the label can never tell different stories. Outlined, not filled: the
+  // status text stays high contrast and the card keeps its white surface.
+  .msfd-record-card-status {
+    flex: none;
+    align-self: center;
+    // long labels (e.g. "Overriding public interest") wrap instead of
+    // pushing the card wider than its section
+    max-width: 12em;
+    padding: @space-1 @space-3;
+    border: @border-size-1 solid var(--msfd-status-color, @msfd-border);
+    border-radius: @msfd-radius;
+    background: @msfd-surface;
+    color: var(--msfd-status-color, @msfd-heading);
+    font-size: @msfd-font-meta;
+    font-weight: @font-weight-6;
+    line-height: @font-lineheight-1;
+    text-align: center;
+  }
+
   .msfd-record-card-summary {
     display: grid;
     flex: 1;
@@ -2143,6 +2176,7 @@
     font-size: @msfd-font-prose;
     font-weight: @font-weight-7;
     line-height: @font-lineheight-2;
+    overflow-wrap: anywhere;
   }
 
   .msfd-record-card-chips {

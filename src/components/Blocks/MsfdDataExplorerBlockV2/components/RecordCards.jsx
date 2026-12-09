@@ -3,6 +3,7 @@ import { Icon } from 'semantic-ui-react';
 
 import Pagination from './Pagination';
 import PanelLoader from './PanelLoader';
+import { statusColor } from './statusColor';
 
 // One reported record (a measure or an exception) rendered as a card: the
 // header shows `<code> - <name>` plus a few chip values, and expanding the
@@ -65,11 +66,18 @@ const RecordDetail = ({ columns, row }) => (
 // A list of record cards with one pagination control for the whole section.
 //
 // `codeKey`/`nameKey` name the card header columns, `chipKeys` the columns
-// rendered as chips next to it. The section's `meta` tunes the card chrome:
-// `meta.title` is the constant category title of the section ("MEASURE" /
-// "EXCEPTION"), and `meta.accentPalette` / `meta.accentOffset` pick the
-// decorative leading stripe, which rotates down the list (it encodes nothing,
-// so it must not be keyed on a data value).
+// rendered as chips next to it. `statusKey` names the column that carries the
+// record's state - the implementation status for a measure, the exception
+// type for an exception: its value is shown as a coloured badge in the card
+// header and also colours the leading accent stripe, so the two cues always
+// agree (see statusColor).
+//
+// The section's `meta` tunes the card chrome: `meta.title` is the constant
+// category title of the section ("MEASURE" / "EXCEPTION"),
+// `meta.statusColors` maps reported status labels to colours (with
+// `meta.statusPalette` as the fallback for labels the map does not know), and
+// `meta.accentPalette` / `meta.accentOffset` pick a decorative rotating stripe
+// for sections that have no status column at all.
 // The expanded state is per card and lives in this component, so collapsing
 // one card never touches the others.
 const RecordCards = ({
@@ -78,6 +86,7 @@ const RecordCards = ({
   codeKey,
   nameKey,
   chipKeys,
+  statusKey,
   meta,
   pagination,
   onPage,
@@ -115,12 +124,34 @@ const RecordCards = ({
               : null;
           })
           .filter((chip) => chip && chip.text);
-        // decorative accent stripe, rotating down the list so neighbouring
-        // cards stay visually distinguishable
-        const palette = (meta && meta.accentPalette) || [];
-        const accent = palette.length
-          ? palette[((meta.accentOffset || 0) + index) % palette.length]
+        // The status badge and the accent stripe share one colour, so the
+        // stripe never says something the badge does not. The badge shows the
+        // cell's display text (the backend shortens long reported phrases) and
+        // keeps the reported value as its tooltip.
+        const statusCell = statusKey ? row[statusKey] : null;
+        const status = statusKey
+          ? {
+              text: cellText(statusCell),
+              hint:
+                (statusCell && statusCell.tooltip) ||
+                (columns.find((item) => item.key === statusKey) || {}).label,
+            }
           : null;
+        const statusTint = status
+          ? statusColor(
+              status.text,
+              (meta && meta.statusColors) || {},
+              (meta && meta.statusPalette) || [],
+            )
+          : null;
+        // Sections without a status column fall back to a decorative stripe
+        // rotating down the list, so neighbouring cards stay distinguishable.
+        const palette = (meta && meta.accentPalette) || [];
+        const accent =
+          statusTint ||
+          (palette.length
+            ? palette[((meta.accentOffset || 0) + index) % palette.length]
+            : null);
         const title = (meta && meta.title) || null;
         const isOpen = Boolean(expanded[index]);
 
@@ -159,6 +190,20 @@ const RecordCards = ({
                   </span>
                 ) : null}
               </span>
+
+              {status && status.text ? (
+                <span
+                  className="msfd-record-card-status"
+                  title={status.hint || undefined}
+                  style={
+                    statusTint
+                      ? { '--msfd-status-color': statusTint }
+                      : undefined
+                  }
+                >
+                  {status.text}
+                </span>
+              ) : null}
 
               <Icon
                 name={isOpen ? 'chevron up' : 'chevron down'}

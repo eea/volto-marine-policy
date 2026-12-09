@@ -11,21 +11,47 @@ import { downloadCsv } from '../csv';
 
 const FETCH_DEBOUNCE = 200;
 
-// Card accent palette, from the EEA Design System palette tokens. The stripe
-// is purely decorative: it does NOT encode any value (the EEA rule is to never
-// convey information by colour alone), so it simply rotates down the list, the
-// way the mockup shows it. A per-value map would break the moment a reported
-// label changes (e.g. "Category 1.b (WFD)" -> "Category 1.b" in a later
-// exercise), whereas a rotation cannot.
-const ACCENTS = ['#004B7F', '#007B6C', '#FDAF20', '#B83230', '#753AAD'];
+// Colours for the record cards of the combined explorer. Both cues of a card
+// (the leading stripe and the badge on the right) are painted with the colour
+// that belongs to the record's state: the implementation status of a measure,
+// the exception type of an exception. Colours come from the EEA Design System
+// palette and are matched case-insensitively (see statusColor); a label the
+// map does not know is hashed onto `statusPalette` instead, so a new reported
+// value never renders colourless.
+//
+// Cards with the same state look the same, which is what makes the list
+// scannable: "Not started" stands out from "Ongoing" the way it does in the
+// mockup.
+const MEASURE_STATUS_COLORS = {
+  started: '#007B6C', // green-5
+  ongoing: '#0079CF', // blue-3
+  implemented: '#005248', // green-6
+  'not started': '#B83230', // red-5
+  withdrawn: '#5C1918', // red-6
+  delayed: '#C35527', // yellow-6
+};
+
+const EXCEPTION_TYPE_COLORS = {
+  'natural conditions': '#753AAD', // purple-4
+  'natural causes': '#B83230', // red-5
+  'force majeure': '#FDAF20', // yellow-4
+  'overriding public interest': '#0079CF', // blue-3
+  'disproportionate costs': '#C35527', // yellow-6
+  'ms not responsible': '#004B7F', // blue-5
+};
+
+// Fallback palette for reported labels the maps above do not cover (statuses
+// and exception types are free text, so the list is never complete).
+const STATUS_PALETTE = ['#004B7F', '#007B6C', '#FDAF20', '#B83230', '#753AAD'];
 
 // The two halves of the combined explorer. Each one is a separate backend
 // provider (article 13 = measures, article 14 = exceptions) served by the
 // same `@msfd-explorer` endpoint; the page owns one shared filter selection
 // and sends it to both. `codeKey`/`nameKey`/`chipKeys` name the columns of
-// the record cards (see RecordCards); `meta` tunes the card chrome per
-// section (`title`: the column rendered as the card's category title; the
-// accent maps below pick the leading stripe colour).
+// the record cards (see RecordCards); `statusKey` names the column whose
+// value colours the card and is shown as its badge; `meta` tunes the card
+// chrome per section (`title`: the card's category title, `statusColors`: the
+// value -> colour map).
 const SECTIONS = [
   {
     key: 'measures',
@@ -33,6 +59,9 @@ const SECTIONS = [
     subject: 'Programmes of measures',
     codeKey: 'MeasureCode',
     nameKey: 'MeasureName',
+    // the implementation status is the state of a measure: it becomes the
+    // card badge and colours the card
+    statusKey: 'ImplementationStatus',
     // matches the mockup's chip row:
     // "Category 2.b - New measure - D10 Marine litter - Started"
     chipKeys: [
@@ -43,7 +72,11 @@ const SECTIONS = [
     ],
     // the mockup carries the record kind as a small category title; there is
     // no per-record kind column, so it is a constant per section
-    meta: { title: 'MEASURE', accentPalette: ACCENTS, accentOffset: 0 },
+    meta: {
+      title: 'MEASURE',
+      statusColors: MEASURE_STATUS_COLORS,
+      statusPalette: STATUS_PALETTE,
+    },
   },
   {
     key: 'exceptions',
@@ -51,10 +84,17 @@ const SECTIONS = [
     subject: 'Exceptions',
     codeKey: 'Exception_code',
     nameKey: 'Exception_name',
+    // the exception type is the state of an exception: it becomes the card
+    // badge and colours the card
+    statusKey: 'ExceptionType',
     // matches the mockup's chip row:
     // "Art. 14(1)(e) - D6/D1 - GES expected 2034-2040"
     chipKeys: ['ExceptionType', 'GEScomponent', 'GESachieved'],
-    meta: { title: 'EXCEPTION', accentPalette: ACCENTS, accentOffset: 2 },
+    meta: {
+      title: 'EXCEPTION',
+      statusColors: EXCEPTION_TYPE_COLORS,
+      statusPalette: STATUS_PALETTE,
+    },
   },
 ];
 
@@ -475,6 +515,7 @@ const Article1314Explorer = (props) => {
                   codeKey={section.codeKey}
                   nameKey={section.nameKey}
                   chipKeys={section.chipKeys}
+                  statusKey={section.statusKey}
                   meta={section.meta}
                   pagination={data.pagination}
                   onPage={(page) =>
