@@ -67,8 +67,9 @@ const RecordDetail = ({ columns, row }) => (
 // `codeKey`/`nameKey` name the card header columns, `chipKeys` the columns
 // rendered as chips next to it. The section's `meta` tunes the card chrome:
 // `meta.title` is the constant category title of the section ("MEASURE" /
-// "EXCEPTION"), `meta.accent[key]` a CSS color drawn as the card's leading
-// accent stripe and `meta.accentValues[key]` overrides it per cell value.
+// "EXCEPTION"), and `meta.accentPalette` / `meta.accentOffset` pick the
+// decorative leading stripe, which rotates down the list (it encodes nothing,
+// so it must not be keyed on a data value).
 // The expanded state is per card and lives in this component, so collapsing
 // one card never touches the others.
 const RecordCards = ({
@@ -114,22 +115,11 @@ const RecordCards = ({
               : null;
           })
           .filter((chip) => chip && chip.text);
-        // the accent stripe comes from the first chip column that declares
-        // one; a section may vary it per value through meta.accentValues
-        const accentColumn = (chipKeys || []).find(
-          (key) =>
-            meta &&
-            meta.accent &&
-            (meta.accent[key] ||
-              (meta.accentValues &&
-                meta.accentValues[key] &&
-                meta.accentValues[key][cellText(row[key])])),
-        );
-        const accent = accentColumn
-          ? (meta.accentValues &&
-              meta.accentValues[accentColumn] &&
-              meta.accentValues[accentColumn][cellText(row[accentColumn])]) ||
-            meta.accent[accentColumn]
+        // decorative accent stripe, rotating down the list so neighbouring
+        // cards stay visually distinguishable
+        const palette = (meta && meta.accentPalette) || [];
+        const accent = palette.length
+          ? palette[((meta.accentOffset || 0) + index) % palette.length]
           : null;
         const title = (meta && meta.title) || null;
         const isOpen = Boolean(expanded[index]);
@@ -170,7 +160,10 @@ const RecordCards = ({
                 ) : null}
               </span>
 
-              <Icon name={isOpen ? 'chevron up' : 'chevron down'} aria-hidden />
+              <Icon
+                name={isOpen ? 'chevron up' : 'chevron down'}
+                aria-hidden="true"
+              />
             </button>
 
             {isOpen ? (

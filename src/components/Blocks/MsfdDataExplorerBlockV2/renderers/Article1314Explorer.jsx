@@ -11,16 +11,13 @@ import { downloadCsv } from '../csv';
 
 const FETCH_DEBOUNCE = 200;
 
-// Card accent palette (EEA Design System palette tokens, the mockup's hues
-// mapped onto them): the measures cards get a rotating stripe, the exception
-// cards one per exception type.
-const ACCENTS = {
-  blue: '#004B7F', // blue-5
-  teal: '#007B6C', // secondary / green-5
-  amber: '#FDAF20', // yellow-5
-  red: '#B83230', // red-5
-  purple: '#753AAD', // purple-4
-};
+// Card accent palette, from the EEA Design System palette tokens. The stripe
+// is purely decorative: it does NOT encode any value (the EEA rule is to never
+// convey information by colour alone), so it simply rotates down the list, the
+// way the mockup shows it. A per-value map would break the moment a reported
+// label changes (e.g. "Category 1.b (WFD)" -> "Category 1.b" in a later
+// exercise), whereas a rotation cannot.
+const ACCENTS = ['#004B7F', '#007B6C', '#FDAF20', '#B83230', '#753AAD'];
 
 // The two halves of the combined explorer. Each one is a separate backend
 // provider (article 13 = measures, article 14 = exceptions) served by the
@@ -36,23 +33,17 @@ const SECTIONS = [
     subject: 'Programmes of measures',
     codeKey: 'MeasureCode',
     nameKey: 'MeasureName',
-    chipKeys: ['MeasureCategory', 'UpdateType', 'ImplementationStatus'],
+    // matches the mockup's chip row:
+    // "Category 2.b - New measure - D10 Marine litter - Started"
+    chipKeys: [
+      'MeasureCategory',
+      'UpdateType',
+      'GEScomponent',
+      'ImplementationStatus',
+    ],
     // the mockup carries the record kind as a small category title; there is
     // no per-record kind column, so it is a constant per section
-    meta: {
-      title: 'MEASURE',
-      accent: { MeasureCategory: ACCENTS.blue },
-      accentValues: {
-        MeasureCategory: {
-          'Category 1.a': ACCENTS.blue,
-          'Category 1.b': ACCENTS.teal,
-          'Category 1.b (WFD)': ACCENTS.teal,
-          'Category 1.b (non-WFD)': ACCENTS.teal,
-          'Category 2.a': ACCENTS.amber,
-          'Category 2.b': ACCENTS.amber,
-        },
-      },
-    },
+    meta: { title: 'MEASURE', accentPalette: ACCENTS, accentOffset: 0 },
   },
   {
     key: 'exceptions',
@@ -60,11 +51,10 @@ const SECTIONS = [
     subject: 'Exceptions',
     codeKey: 'Exception_code',
     nameKey: 'Exception_name',
-    chipKeys: ['ExceptionType', 'GESachieved'],
-    meta: {
-      title: 'EXCEPTION',
-      accent: { ExceptionType: ACCENTS.red },
-    },
+    // matches the mockup's chip row:
+    // "Art. 14(1)(e) - D6/D1 - GES expected 2034-2040"
+    chipKeys: ['ExceptionType', 'GEScomponent', 'GESachieved'],
+    meta: { title: 'EXCEPTION', accentPalette: ACCENTS, accentOffset: 2 },
   },
 ];
 
@@ -125,7 +115,7 @@ const RecordTypeToggles = ({ visible, onToggle }) => (
 // plus the article specific bands), then one card list per active section.
 // There is no Summary & insights for this pair of articles yet.
 const Article1314Explorer = (props) => {
-  const { editable, sidebar, cycle = '2024' } = props;
+  const { editable, sidebar, cycle = '2024', article = '13' } = props;
   const history = useHistory();
   const location = useLocation();
 
@@ -153,7 +143,30 @@ const Article1314Explorer = (props) => {
   const [downloadNotice, setDownloadNotice] = React.useState(null);
 
   const selectionsKey = JSON.stringify(selections);
-  const activeSections = SECTIONS.filter((section) => visible[section.key]);
+
+  // Articles 13 and 14 share this combined explorer, but each has its own
+  // page in the sidebar. The page the user is on leads with its own section
+  // (the measures on article-13, the exceptions on article-14), so switching
+  // between the two entries visibly does something instead of re-rendering
+  // an identical page.
+  const orderedSections = React.useMemo(() => {
+    const own = SECTIONS.filter((section) => section.article === article);
+    const rest = SECTIONS.filter((section) => section.article !== article);
+
+    return [...own, ...rest];
+  }, [article]);
+
+  const activeSections = orderedSections.filter(
+    (section) => visible[section.key],
+  );
+
+  // The results panel is named after the article whose page is open.
+  const ownSection = SECTIONS.find((section) => section.article === article);
+  const otherSection = SECTIONS.find((section) => section.article !== article);
+  const resultsTitle =
+    ownSection && otherSection
+      ? `${ownSection.subject} and ${otherSection.subject.toLowerCase()}`
+      : 'Measures and exceptions';
 
   // Filters: both providers are asked (the panel needs the whole facet set
   // regardless of which sections are visible) and the payloads are merged.
@@ -417,7 +430,7 @@ const Article1314Explorer = (props) => {
 
       <section className="msfd-panel msfd-results">
         <div className="msfd-panel-header msfd-results-header">
-          <h2 className="msfd-panel-title">Measures and exceptions</h2>
+          <h2 className="msfd-panel-title">{resultsTitle}</h2>
 
           <div className="msfd-results-actions">
             <button

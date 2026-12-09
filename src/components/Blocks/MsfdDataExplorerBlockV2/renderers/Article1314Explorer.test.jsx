@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -111,10 +111,12 @@ describe('Article1314Explorer', () => {
   it('merges the filter payloads of both providers', async () => {
     renderExplorer();
 
-    await screen.findByTestId('filters');
-
-    expect(fetchExplorer).toHaveBeenCalledWith(
-      expect.objectContaining({ article: '13', view: 'filters' }),
+    // the filter request is debounced, so wait for it rather than for the
+    // (immediately rendered) panel
+    await waitFor(() =>
+      expect(fetchExplorer).toHaveBeenCalledWith(
+        expect.objectContaining({ article: '13', view: 'filters' }),
+      ),
     );
     expect(fetchExplorer).toHaveBeenCalledWith(
       expect.objectContaining({ article: '14', view: 'filters' }),
@@ -162,6 +164,39 @@ describe('Article1314Explorer', () => {
     expect(screen.queryByText('1 Exceptions found')).not.toBeInTheDocument();
     expect(
       screen.getByText('1 Programmes of measures found'),
+    ).toBeInTheDocument();
+  });
+
+  it('leads with the section of the page it is rendered on', async () => {
+    renderExplorer({ article: '14' });
+
+    await screen.findByText('1 Exceptions found');
+
+    // article-14's page names itself and puts the exceptions first
+    expect(
+      screen.getByRole('heading', {
+        name: 'Exceptions and programmes of measures',
+      }),
+    ).toBeInTheDocument();
+
+    const headings = screen
+      .getAllByRole('heading')
+      .map((node) => node.textContent);
+
+    expect(headings.indexOf('1 Exceptions found')).toBeLessThan(
+      headings.indexOf('1 Programmes of measures found'),
+    );
+  });
+
+  it('names the results after article 13 by default', async () => {
+    renderExplorer();
+
+    await screen.findByText('1 Programmes of measures found');
+
+    expect(
+      screen.getByRole('heading', {
+        name: 'Programmes of measures and exceptions',
+      }),
     ).toBeInTheDocument();
   });
 

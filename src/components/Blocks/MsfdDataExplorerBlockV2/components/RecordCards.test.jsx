@@ -52,20 +52,33 @@ describe('RecordCards', () => {
     expect(card).toHaveTextContent('New measure');
   });
 
-  it('shows the section title and the accent stripe when the meta says so', () => {
+  it('shows the section title and rotates the accent stripe', () => {
+    const palette = ['#004B7F', '#007B6C', '#FDAF20'];
+
+    renderCards({ meta: { title: 'MEASURE', accentPalette: palette } });
+
+    expect(screen.getAllByText('MEASURE')).toHaveLength(1);
+
+    // the stripe is decorative and rotates from offset 0
+    const cards = screen.getAllByRole('article');
+
+    expect(cards[0]).toHaveAttribute(
+      'style',
+      expect.stringContaining('--msfd-card-accent: #004B7F'),
+    );
+  });
+
+  it('rotates the accent stripe from the section offset', () => {
+    const palette = ['#004B7F', '#007B6C', '#FDAF20'];
+
     renderCards({
-      meta: {
-        title: 'MEASURE',
-        accent: { MeasureCategory: '#004B7F' },
-        accentValues: { MeasureCategory: { 'Category 2': '#007B6C' } },
-      },
+      meta: { title: 'EXCEPTION', accentPalette: palette, accentOffset: 2 },
     });
 
-    expect(screen.getByText('MEASURE')).toBeInTheDocument();
-
-    const card = screen.getByText('MEASURE').closest('article');
-
-    expect(card).toHaveStyle({ '--msfd-card-accent': '#007B6C' });
+    expect(screen.getAllByRole('article')[0]).toHaveAttribute(
+      'style',
+      expect.stringContaining('--msfd-card-accent: #FDAF20'),
+    );
   });
 
   it('renders multi valued cells as bullets in the expanded record', () => {
