@@ -18,6 +18,7 @@ const FacetDropdown = ({
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState('');
   const ref = React.useRef(null);
+  const triggerRef = React.useRef(null);
 
   React.useEffect(() => {
     if (!open) return undefined;
@@ -26,7 +27,12 @@ const FacetDropdown = ({
       if (ref.current && !ref.current.contains(event.target)) setOpen(false);
     };
     const handleKey = (event) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') {
+        setOpen(false);
+        // Give focus back to the trigger: it usually sits on a checkbox or
+        // the search input, which unmount with the panel.
+        if (triggerRef.current) triggerRef.current.focus();
+      }
     };
 
     document.addEventListener('mousedown', handleClick);
@@ -68,22 +74,26 @@ const FacetDropdown = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [options, query, selectedValues.join('|')]);
 
-  const visible = ordered;
-
   return (
     <div className="msfd-field">
       <span className="msfd-field-label">{label}</span>
 
       <div className="msfd-multiselect" ref={ref}>
         <div
+          ref={triggerRef}
           className={`msfd-multiselect-trigger${
             hasSelection ? ' is-active' : ''
           }${open ? ' is-open' : ''}`}
           role="button"
           tabIndex={0}
           aria-expanded={open}
+          aria-controls={`msfd-facet-${name}`}
           onClick={() => setOpen((value) => !value)}
           onKeyDown={(event) => {
+            // Only act on the trigger itself: Enter/Space on a chip's remove
+            // button bubbles here, and preventDefault would cancel the
+            // button's activation so keyboard users could not remove a chip.
+            if (event.target !== event.currentTarget) return;
             if (event.key === 'Enter' || event.key === ' ') {
               event.preventDefault();
               setOpen((value) => !value);
@@ -117,7 +127,7 @@ const FacetDropdown = ({
         </div>
 
         {open ? (
-          <div className="msfd-multiselect-panel">
+          <div id={`msfd-facet-${name}`} className="msfd-multiselect-panel">
             <div className="msfd-multiselect-controls">
               <button
                 type="button"
@@ -148,13 +158,14 @@ const FacetDropdown = ({
                 size="small"
                 icon="search"
                 placeholder="Quick search"
+                aria-label="Quick search"
                 value={query}
                 onChange={(event, data) => setQuery(data.value)}
               />
             ) : null}
 
             <ul className="msfd-multiselect-options">
-              {visible.map((option) => (
+              {ordered.map((option) => (
                 <li
                   key={option.value}
                   className={`msfd-multiselect-option ${
@@ -177,7 +188,7 @@ const FacetDropdown = ({
                 </li>
               ))}
 
-              {!visible.length ? (
+              {!ordered.length ? (
                 <li className="msfd-multiselect-empty">No matching options</li>
               ) : null}
             </ul>

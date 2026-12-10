@@ -300,7 +300,7 @@
 
     >.msfd-field {
       // flex: 1 1 220px;
-      min-width: 220px;
+      min-width: 300px;
     }
 
     >.msfd-record-type {
@@ -517,6 +517,14 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
+    // Three columns squeeze each facet to ~215px in the 768–991px band, which
+    // leaves the multi-select panels (pinned to the trigger's width) barely
+    // room for a label; give them a second column until the single-column
+    // layout takes over.
+    @media (max-width: 991px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     @media (max-width: 767px) {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -710,10 +718,18 @@
   .msfd-multiselect-panel {
     position: absolute;
     z-index: @z-index-5;
-    top: calc(100% + 4px);
+    top: calc(100% + @space-1);
+    // Pinned with left/right only, the pattern used by .msfd-articles-list:
+    // with width auto the box resolves to the wrapper's padding box, which
+    // equals the trigger's outer width, border included. A width: 100% here
+    // would over-constrain the rule and make one of left/right dead code.
     left: 0;
-    width: 320px;
-    max-width: 90vw;
+    right: 0;
+    // The panel always drops downward, so cap it to the viewport and let it
+    // scroll as a whole: a facet opened near the bottom of the page stays
+    // reachable instead of falling below the fold.
+    max-height: calc(100vh - 2 * @space-4);
+    overflow-y: auto;
     padding: @space-3;
     border: @border-size-1 solid @msfd-border;
     background: @msfd-surface;
