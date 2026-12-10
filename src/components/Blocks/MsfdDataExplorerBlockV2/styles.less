@@ -1,6 +1,8 @@
-// Styles for the React data explorer (v2): a Filters panel and a flat results
-// table in the main column, with the reporting cycle and MSFD Articles
-// navigation in the right sidebar.
+// Styles for the React data explorer (v2): a Filters panel whose top band
+// scopes the whole explorer (article and reporting period, plus the record type
+// toggles of Articles 13/14), the facet bands below it, and a flat results
+// table under both. The legacy explorer keeps its own two column layout with
+// the sidebar (see `.msfd-sidebar` below).
 //
 // Every value below comes from the EEA Design System tokens (colours, type
 // scale, borders, shadows, z-index), so the block follows the theme instead of
@@ -139,19 +141,6 @@
     display: flex;
     flex-direction: column;
     gap: @space-5;
-  }
-
-  // Top row: the Filters panel and the sidebar share one wrapper; the Results
-  // table sits in its own full width wrapper below (see .msfd-results).
-  .msfd-explorer-top {
-    display: grid;
-    align-items: stretch;
-    gap: @space-6;
-    grid-template-columns: minmax(0, 1fr) 300px;
-
-    @media (max-width: 991px) {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 
   // -- panels ----------------------------------------------------------
@@ -293,6 +282,202 @@
     grid-auto-flow: row;
   }
 
+  // The band above the panel header: the article and reporting period controls
+  // (and, for Article 13/14, the record type toggles). The fields share the row
+  // and wrap onto their own line on a narrow panel; the record type keeps its
+  // natural width, because its two toggles must stay on one line.
+  .msfd-filters-lead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: @space-4;
+    border-bottom: @border-size-1 solid @msfd-border;
+    gap: @space-6;
+
+    .msfd-field-label {
+      font-size: 1em;
+    }
+
+    >.msfd-field {
+      // flex: 1 1 220px;
+      min-width: 220px;
+    }
+
+    >.msfd-record-type {
+      flex: 0 0 auto;
+    }
+  }
+
+  // Inverted palette for the lead band: EEA deep blue where the band and its
+  // controls were white, white where they used a dark tone. Scoped to the lead
+  // band so the facet widgets below keep the standard palette, and so the
+  // expanded article list (rendered inside the band) inverts with it.
+  .msfd-filters-lead {
+    background: #004c7e;
+
+    .msfd-field-label,
+    .msfd-period-static,
+    .msfd-scope-toggle,
+    .msfd-scope-toggle i.icon {
+      color: @grey-0;
+    }
+
+    .msfd-scope-toggle {
+      border-color: @grey-0;
+      background: #004c7e;
+
+      &:hover,
+      &.is-open,
+      &[aria-expanded='true'] {
+        border-color: @grey-0;
+      }
+    }
+
+    // Semantic UI paints the closed dropdown and its options with its own
+    // theme defaults, so the trigger and the menu are both restated here.
+    .msfd-cycle-dropdown.ui.dropdown {
+      border-color: @grey-0;
+      background: #004c7e;
+      color: @grey-0;
+
+      >.text,
+      >.dropdown.icon,
+      .divider {
+        color: @grey-0 !important;
+      }
+
+      &:hover,
+      &.active {
+        border-color: @grey-0;
+      }
+
+      .menu {
+        border-color: @grey-0;
+        background: #004c7e;
+      }
+
+      .menu>.item {
+        border-color: fade(@grey-0, 20%);
+        color: @grey-0;
+
+        &:hover,
+        &.active {
+          background: fade(@grey-0, 12%);
+          color: @grey-0;
+        }
+      }
+    }
+
+    .msfd-toggles .msfd-toggle {
+      border-color: @grey-3;
+      background: @grey-2;
+      color: @grey-4;
+
+      &:hover {
+        border-color: @grey-3;
+      }
+
+      // Enabled: blue fill with white text. The disabled state stays grey so an
+      // inactive record type visibly recedes next to the active one.
+      &.is-selected {
+        border-color: @grey-0;
+        background: #004c7e;
+        color: @grey-0;
+      }
+    }
+
+    .msfd-articles-list {
+      border-color: @grey-0;
+      background: #004c7e;
+    }
+
+    .msfd-articles-link {
+      color: @grey-0;
+
+      i.icon {
+        color: @grey-0;
+      }
+
+      &:hover {
+        color: @grey-0;
+      }
+    }
+
+    .msfd-articles-label {
+      color: @grey-0;
+    }
+
+    .msfd-articles-item.is-active {
+      background: @grey-0;
+
+      .msfd-articles-link,
+      .msfd-articles-link i.icon,
+      .msfd-articles-label {
+        color: #004c7e;
+      }
+    }
+  }
+
+  // The article control of the lead band: the closed control reads like every
+  // other field (label over widget); the expanded list overlays the facet
+  // bands below, so opening it does not push them down.
+  .msfd-scope-articles {
+    position: relative;
+
+    &.is-open {
+      z-index: @z-index-5;
+    }
+  }
+
+  .msfd-scope-toggle {
+    display: flex;
+    overflow: hidden;
+    width: 100%;
+    min-height: 40px;
+    align-items: center;
+    justify-content: space-between;
+    padding: @space-2 @space-3;
+    border: @border-size-1 solid @msfd-border;
+    border-radius: @msfd-radius;
+    background: @msfd-surface;
+    color: @msfd-heading;
+    cursor: pointer;
+    font-size: @msfd-font-data;
+    font-weight: @font-weight-7;
+    gap: @space-2;
+    text-align: left;
+
+    i.icon {
+      flex: none;
+      margin: 0;
+      color: @msfd-muted;
+      font-size: @font-size-1;
+      transition: transform 120ms ease-in-out;
+    }
+
+    // The caret points down while the list is closed and up while it is open.
+    &[aria-expanded='true'] i.icon {
+      transform: rotate(180deg);
+    }
+
+    &:hover,
+    &.is-open {
+      border-color: @msfd-accent;
+    }
+
+    &:focus-visible {
+      outline: @border-size-2 solid @blue-2;
+      outline-offset: @space-1;
+    }
+  }
+
+  .msfd-scope-toggle-text {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .msfd-filter-group {
     padding: @space-4;
     border-bottom: @border-size-1 solid @msfd-border;
@@ -421,10 +606,11 @@
   .msfd-multiselect-trigger {
     position: relative;
     display: flex;
-    min-height: 40px;
+    // min-height: 40px;
     flex-wrap: wrap;
     align-items: center;
-    padding: @space-1 30px @space-1 @space-2;
+    // padding: @space-1 30px @space-1 @space-2;
+    padding-left: @space-1;
     border: @border-size-1 solid @msfd-border;
     background: @msfd-surface;
     cursor: pointer;
@@ -1853,6 +2039,9 @@
   }
 
   // -- sidebar ---------------------------------------------------------
+  // Kept for the legacy explorer, which has no Filters panel to host the
+  // article and period controls; the React explorers render them in the lead
+  // band of the panel instead (see .msfd-filters-lead / ScopeControls).
   .msfd-sidebar {
     display: flex;
     flex-direction: column;
@@ -2060,14 +2249,10 @@
 }
 
 // -- combined Article 13/14 explorer -------------------------------------
-// The record type toggles sit above the facet bands, inside the Filters
-// panel, and each result section is a titled list of record cards.
+// The record type toggles sit in the Filters panel lead band, next to the
+// article and reporting period controls, and each result section is a titled
+// list of record cards.
 .msfd-explorer-v2 {
-  .msfd-filters-lead {
-    padding: @space-4;
-    border-bottom: @border-size-1 solid @msfd-border;
-  }
-
   .msfd-record-section+.msfd-record-section {
     margin-top: @space-6;
   }

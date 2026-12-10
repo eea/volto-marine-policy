@@ -6,6 +6,7 @@ import { fetchExplorer } from '../api';
 import { readUrlState, writeUrlState } from '../urlState';
 import { DEFAULT_PAGE_SIZE } from '../constants';
 import FilterPanel from '../components/FilterPanel';
+import ScopeControls from '../components/ScopeControls';
 import ExplorerTable from '../components/ExplorerTable';
 import Pagination from '../components/Pagination';
 import SummaryInsights from '../components/SummaryInsights';
@@ -15,9 +16,9 @@ import { downloadCsv } from '../csv';
 const FETCH_DEBOUNCE = 200;
 
 // Shared main content of an article explorer: the Filters panel and the Results
-// table. The sidebar (reporting cycle/period, MSFD articles) is rendered by the
-// block view, so this component only owns the filter/result state and the
-// article specific copy comes from `config`:
+// table. The article and reporting period controls (ScopeControls) are the lead
+// of the Filters panel, above the facet bands. This component only owns the
+// filter/result state and the article specific copy comes from `config`:
 //
 //   articleId       the article id used by the `@msfd-explorer` API (e.g. '4')
 //   subject         noun used in the results header (e.g. 'Competent Authorities')
@@ -31,7 +32,7 @@ const FETCH_DEBOUNCE = 200;
 // refetches both the option counts and the results (debounced). There is no
 // explicit Apply step.
 const DataExplorer = (props) => {
-  const { editable, sidebar, cycle, config } = props;
+  const { editable, article, cycle, onSelectCycle, config } = props;
   const history = useHistory();
   const location = useLocation();
 
@@ -312,21 +313,24 @@ const DataExplorer = (props) => {
 
   return (
     <div className="msfd-explorer-content">
-      <div className="msfd-explorer-top">
-        <FilterPanel
-          filters={filters}
-          draft={selections}
-          loading={loadingFilters}
-          onToggle={handleToggle}
-          onReplace={handleReplace}
-          onSelectAll={handleSelectAll}
-          onClearFacet={handleClearFacet}
-          onInvert={handleInvert}
-          onReset={handleReset}
-        />
-
-        {sidebar}
-      </div>
+      <FilterPanel
+        filters={filters}
+        draft={selections}
+        loading={loadingFilters}
+        onToggle={handleToggle}
+        onReplace={handleReplace}
+        onSelectAll={handleSelectAll}
+        onClearFacet={handleClearFacet}
+        onInvert={handleInvert}
+        onReset={handleReset}
+        lead={
+          <ScopeControls
+            article={article}
+            cycle={cycle}
+            onSelectCycle={onSelectCycle}
+          />
+        }
+      />
 
       {supportsSummary ? (
         <SummaryInsights

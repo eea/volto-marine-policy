@@ -4,9 +4,10 @@ import Article4Explorer from './Article4Explorer';
 
 // Reporting cycles that have a dedicated backend provider and share the new
 // React explorer. Older cycles fall back to the legacy server rendered
-// explorer. The reporting cycle is selected in the block view's sidebar and
-// passed down as a prop. The 2012 cycle has its own provider too: its results
-// are rendered grouped by country (see ExplorerTable).
+// explorer. The reporting cycle is selected in the Filters panel lead band
+// (ScopeControls) and passed down as a prop. The 2012 cycle has its own
+// provider too: its results are rendered grouped by country (see
+// ExplorerTable).
 const SUPPORTED_CYCLES = ['2012', '2018', '2024'];
 
 // Article 4 dispatcher.

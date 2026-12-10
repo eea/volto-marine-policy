@@ -4,8 +4,8 @@ import Article9Explorer from './Article9Explorer';
 
 // Reporting periods that have a dedicated backend provider and share the new
 // React explorer. Anything else falls back to the legacy server rendered
-// explorer. The period is selected in the block view's sidebar and passed down
-// as a prop.
+// explorer. The period is selected in the Filters panel lead band
+// (ScopeControls) and passed down as a prop.
 const SUPPORTED_PERIODS = ['2012', '2018', '2024'];
 
 // Article 9 dispatcher.

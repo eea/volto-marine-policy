@@ -89,8 +89,10 @@ const FilterPanel = ({
   onClearFacet,
   onInvert,
   onReset,
-  // Optional node rendered above the facet bands, inside the panel body
-  // (e.g. the record type toggles of the combined Article 13/14 explorer).
+  // Optional node rendered in the band above the panel header: the article and
+  // reporting period controls (ScopeControls) and, for the combined Article
+  // 13/14 explorer, the record type toggles. It takes a fragment, so each
+  // control it returns becomes one field of that row (see `.msfd-filters-lead`).
   lead,
 }) => {
   const groups = React.useMemo(() => groupFacets(filters), [filters]);
@@ -103,6 +105,12 @@ const FilterPanel = ({
 
   return (
     <section className="msfd-panel msfd-filters">
+      {/* The lead band stays mounted while the first payload is on its way: the
+          article and reporting period controls do not depend on the facets and
+          must be usable before the options arrive. It sits above the header so
+          it reads as the context the whole panel scopes to. */}
+      {lead ? <div className="msfd-filters-lead">{lead}</div> : null}
+
       <div className="msfd-panel-header">
         <h2 className="msfd-panel-title">
           <Icon name="filter" />
@@ -126,50 +134,51 @@ const FilterPanel = ({
         </div>
       </div>
 
-      {loading && !filters.length ? (
-        <PanelLoader />
-      ) : (
-        <div className="msfd-filters-body">
-          {lead ? <div className="msfd-filters-lead">{lead}</div> : null}
-
-          {groups.map((group) => (
-            <section
-              key={group.key}
-              className="msfd-filter-group"
-              aria-labelledby={`msfd-filter-group-${group.key}`}
-            >
-              <h3
-                className="msfd-filter-group-title"
-                id={`msfd-filter-group-${group.key}`}
+      <div className="msfd-filters-body">
+        {loading && !filters.length ? (
+          <PanelLoader />
+        ) : (
+          <>
+            {groups.map((group) => (
+              <section
+                key={group.key}
+                className="msfd-filter-group"
+                aria-labelledby={`msfd-filter-group-${group.key}`}
               >
-                <Icon name={GROUP_ICONS[group.key] || DEFAULT_GROUP_ICON} />
-                {group.label}
-              </h3>
+                <h3
+                  className="msfd-filter-group-title"
+                  id={`msfd-filter-group-${group.key}`}
+                >
+                  <Icon name={GROUP_ICONS[group.key] || DEFAULT_GROUP_ICON} />
+                  {group.label}
+                </h3>
 
-              <div
-                className={`msfd-filters-grid${
-                  group.facets.length === 1 && group.facets[0].type === 'range'
-                    ? ' is-wide'
-                    : ''
-                }`}
-              >
-                {group.facets.map((facet) => (
-                  <FacetField
-                    key={facet.name}
-                    facet={facet}
-                    draft={draft}
-                    onChange={onReplace}
-                    onToggle={onToggle}
-                    onSelectAll={onSelectAll}
-                    onClearFacet={onClearFacet}
-                    onInvert={onInvert}
-                  />
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-      )}
+                <div
+                  className={`msfd-filters-grid${
+                    group.facets.length === 1 &&
+                    group.facets[0].type === 'range'
+                      ? ' is-wide'
+                      : ''
+                  }`}
+                >
+                  {group.facets.map((facet) => (
+                    <FacetField
+                      key={facet.name}
+                      facet={facet}
+                      draft={draft}
+                      onChange={onReplace}
+                      onToggle={onToggle}
+                      onSelectAll={onSelectAll}
+                      onClearFacet={onClearFacet}
+                      onInvert={onInvert}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))}
+          </>
+        )}
+      </div>
 
       {/* <AppliedFilters
         chips={chips}

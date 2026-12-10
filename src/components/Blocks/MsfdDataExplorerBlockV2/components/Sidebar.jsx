@@ -9,6 +9,10 @@ import { getPeriodConfig, MSFD_ARTICLES, articlePageHref } from '../constants';
 // is a set of links to sibling pages (the page is authored separately with its
 // own block config); the period control is per-article (see PERIOD_CONFIG).
 //
+// Only the legacy explorer (no Filters panel) renders this. The React
+// explorers put the same two controls in the lead band of their Filters panel
+// (see ScopeControls); this component is kept as the fallback layout.
+//
 // The articles list is collapsed by default to keep the sidebar compact. When
 // expanded it is positioned absolutely (see styles.less) so it overlays the
 // content below instead of growing the surrounding grid row.

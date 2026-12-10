@@ -6,6 +6,7 @@ import { fetchExplorer } from '../api';
 import { readUrlState, writeUrlState } from '../urlState';
 import { DEFAULT_PAGE_SIZE } from '../constants';
 import FilterPanel from '../components/FilterPanel';
+import ScopeControls from '../components/ScopeControls';
 import RecordCards from '../components/RecordCards';
 import { downloadCsv } from '../csv';
 
@@ -127,7 +128,8 @@ export const mergeColumns = (measures, exceptions) => {
 // The record type control: two toggle buttons deciding which of the two
 // sections is fetched and rendered. It is frontend state, not a backend
 // facet - no single provider owns "record type" - and the last active
-// section cannot be switched off.
+// section cannot be switched off. It shares the Filters panel lead row with
+// the article and reporting period controls (see ScopeControls).
 const RecordTypeToggles = ({ visible, onToggle }) => (
   <div className="msfd-field msfd-record-type">
     <span className="msfd-field-label">Record type</span>
@@ -152,7 +154,7 @@ const RecordTypeToggles = ({ visible, onToggle }) => (
 // plus the article specific bands), then one card list per active section.
 // There is no Summary & insights for this pair of articles yet.
 const Article1314Explorer = (props) => {
-  const { editable, sidebar, cycle = '2024', article = '13' } = props;
+  const { editable, article = '13', cycle = '2024', onSelectCycle } = props;
   const history = useHistory();
   const location = useLocation();
 
@@ -182,7 +184,7 @@ const Article1314Explorer = (props) => {
   const selectionsKey = JSON.stringify(selections);
 
   // Articles 13 and 14 share this combined explorer, but each has its own
-  // page in the sidebar. The page the user is on leads with its own section
+  // page. The page the user is on leads with its own section
   // (the measures on article-13, the exceptions on article-14), so switching
   // between the two entries visibly does something instead of re-rendering
   // an identical page.
@@ -443,27 +445,31 @@ const Article1314Explorer = (props) => {
 
   return (
     <div className="msfd-explorer-content">
-      <div className="msfd-explorer-top">
-        <FilterPanel
-          filters={filters}
-          draft={selections}
-          loading={loadingFilters}
-          onToggle={handleToggle}
-          onReplace={handleReplace}
-          onSelectAll={handleSelectAll}
-          onClearFacet={handleClearFacet}
-          onInvert={handleInvert}
-          onReset={handleReset}
-          lead={
+      <FilterPanel
+        filters={filters}
+        draft={selections}
+        loading={loadingFilters}
+        onToggle={handleToggle}
+        onReplace={handleReplace}
+        onSelectAll={handleSelectAll}
+        onClearFacet={handleClearFacet}
+        onInvert={handleInvert}
+        onReset={handleReset}
+        lead={
+          <>
+            <ScopeControls
+              article={article}
+              cycle={cycle}
+              onSelectCycle={onSelectCycle}
+            />
+
             <RecordTypeToggles
               visible={visible}
               onToggle={handleToggleSection}
             />
-          }
-        />
-
-        {sidebar}
-      </div>
+          </>
+        }
+      />
 
       <section className="msfd-panel msfd-results">
         <div className="msfd-panel-header msfd-results-header">

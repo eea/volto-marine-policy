@@ -156,3 +156,18 @@ test('Reset filters resets every facet', () => {
 
   expect(handlers.onReset).toHaveBeenCalled();
 });
+
+// The lead band hosts the controls that scope the whole explorer (article,
+// reporting period, record type). They must come before the panel header and
+// the facet bands, on their own row, so the panel reads top-down.
+test('renders the lead controls in a band above the panel header', () => {
+  const { container } = renderPanel({ lead: <span>Lead control</span> });
+
+  const panel = container.querySelector('.msfd-filters');
+  const lead = container.querySelector('.msfd-filters-lead');
+
+  expect(lead).toHaveTextContent('Lead control');
+  expect(panel.firstElementChild).toBe(lead);
+  expect(lead.nextElementSibling).toHaveClass('msfd-panel-header');
+  expect(container.querySelector('.msfd-filters-body .msfd-filters-lead')).toBeNull();
+});

@@ -25,12 +25,26 @@ describe('MsfdDataExplorerBlockV2View', () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it('renders the Article 4 explorer and sidebar for a configured article', () => {
+  it('renders the Article 4 explorer with the article and period controls', () => {
     renderView({ data: { article_select: '4' }, editable: true });
 
     expect(screen.getByText('Marine Reporting Units')).toBeInTheDocument();
     expect(screen.getByText('MSFD Articles')).toBeInTheDocument();
     expect(screen.getByText('Reporting cycle')).toBeInTheDocument();
+  });
+
+  it('renders the article and period controls inside the Filters panel', () => {
+    const { container } = renderView({
+      data: { article_select: '4' },
+      editable: true,
+    });
+
+    const lead = container.querySelector('.msfd-filters-lead');
+
+    expect(lead).toBeInTheDocument();
+    expect(lead).toContainElement(screen.getByText('MSFD Articles'));
+    // no right hand sidebar any more: the controls live in the panel itself
+    expect(container.querySelector('.msfd-sidebar')).toBeNull();
   });
 
   it('adds the article page class next to the explorer class', () => {
@@ -54,12 +68,14 @@ describe('MsfdDataExplorerBlockV2View', () => {
   });
 
   it('uses the article and cycle from URL overrides in view mode', () => {
-    renderView(
+    const { container } = renderView(
       { data: { article_select: '4' }, editable: false },
       '/?msfd_cycle=2018',
     );
 
     expect(screen.getByText('Marine Reporting Units')).toBeInTheDocument();
-    expect(screen.getByText('MSFD Articles')).toBeInTheDocument();
+    expect(
+      container.querySelector('.msfd-scope-period .text'),
+    ).toHaveTextContent('2018 - 2024');
   });
 });

@@ -10,8 +10,9 @@ import Article1314Explorer, {
 import { fetchExplorer } from '../api';
 
 jest.mock('../api', () => ({ fetchExplorer: jest.fn() }));
-// The Filters panel renders the record type toggles it receives as `lead`, so
-// the tests can click them; the facet bands themselves are not under test.
+// The Filters panel renders what it receives as `lead` - the scope controls
+// (article and reporting period) and the record type toggles - so the tests
+// can click them; the facet bands themselves are not under test.
 jest.mock('../components/FilterPanel', () => ({ lead }) => (
   <div data-testid="filters">{lead}</div>
 ));
@@ -67,12 +68,7 @@ const exceptionsResponse = {
 const renderExplorer = (props = {}) =>
   render(
     <MemoryRouter>
-      <Article1314Explorer
-        cycle="2024"
-        editable
-        sidebar={<aside>Explorer sidebar</aside>}
-        {...props}
-      />
+      <Article1314Explorer cycle="2024" editable {...props} />
     </MemoryRouter>,
   );
 
@@ -215,5 +211,36 @@ describe('Article1314Explorer', () => {
       screen.getByText('1 Programmes of measures found'),
     ).toBeInTheDocument();
     expect(screen.queryByText('1 Exceptions found')).not.toBeInTheDocument();
+  });
+});
+
+describe('Article1314Explorer filters lead', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    fetchExplorer.mockImplementation(({ article, view }) =>
+      Promise.resolve(
+        view === 'filters'
+          ? article === '13'
+            ? { filters: measuresResponse.filters }
+            : { filters: exceptionsResponse.filters }
+          : article === '13'
+          ? measuresResponse
+          : exceptionsResponse,
+      ),
+    );
+  });
+
+  it('puts the article and period controls next to the record type toggles', async () => {
+    renderExplorer({ article: 'programmes-of-measures-progress-of-pom' });
+
+    await screen.findByText('1 Programmes of measures found');
+
+    const lead = screen.getByTestId('filters');
+
+    expect(lead).toContainElement(screen.getByText('MSFD Articles'));
+    expect(lead).toContainElement(screen.getByText('Reporting period'));
+    expect(lead).toContainElement(
+      screen.getByRole('button', { name: 'Programmes of measures' }),
+    );
   });
 });
