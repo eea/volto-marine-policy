@@ -169,5 +169,7 @@ test('renders the lead controls in a band above the panel header', () => {
   expect(lead).toHaveTextContent('Lead control');
   expect(panel.firstElementChild).toBe(lead);
   expect(lead.nextElementSibling).toHaveClass('msfd-panel-header');
-  expect(container.querySelector('.msfd-filters-body .msfd-filters-lead')).toBeNull();
+  expect(
+    container.querySelector('.msfd-filters-body .msfd-filters-lead'),
+  ).toBeNull();
 });

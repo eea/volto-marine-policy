@@ -82,8 +82,8 @@ describe('Article1314Explorer', () => {
             ? { filters: measuresResponse.filters }
             : { filters: exceptionsResponse.filters }
           : article === '13'
-          ? measuresResponse
-          : exceptionsResponse,
+            ? measuresResponse
+            : exceptionsResponse,
       ),
     );
   });
@@ -224,8 +224,8 @@ describe('Article1314Explorer filters lead', () => {
             ? { filters: measuresResponse.filters }
             : { filters: exceptionsResponse.filters }
           : article === '13'
-          ? measuresResponse
-          : exceptionsResponse,
+            ? measuresResponse
+            : exceptionsResponse,
       ),
     );
   });

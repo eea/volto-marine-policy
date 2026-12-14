@@ -49,7 +49,8 @@
 // design system, written out with literal alpha because the tokens express it as
 // `calc()` inside `hsla()`, which not every browser EEA targets accepts — an
 // unsupported value would silently drop the shadow instead of degrading.
-@msfd-shadow: 0 3px 5px -2px fade(@blue-grey-6, 4%),
+@msfd-shadow:
+  0 3px 5px -2px fade(@blue-grey-6, 4%),
   0 7px 14px -5px fade(@blue-grey-6, 6%);
 @msfd-shadow-thumb: 0 1px 2px -1px fade(@blue-grey-6, 10%);
 // Range slider geometry: the thumb is a circle whose centre is the value, so the
@@ -105,7 +106,6 @@
 // The pulse that points at the pin checkboxes while the hint is up. Declared at
 // the top level so it is emitted once, not per nesting level.
 @keyframes msfd-pin-pulse {
-
   0%,
   100% {
     box-shadow: 0 0 0 0 fade(@msfd-link, 0%);
@@ -298,12 +298,12 @@
       font-size: 1em;
     }
 
-    >.msfd-field {
+    > .msfd-field {
       // flex: 1 1 220px;
       min-width: 300px;
     }
 
-    >.msfd-record-type {
+    > .msfd-record-type {
       flex: 0 0 auto;
     }
   }
@@ -340,8 +340,8 @@
       background: #004c7e;
       color: @grey-0;
 
-      >.text,
-      >.dropdown.icon,
+      > .text,
+      > .dropdown.icon,
       .divider {
         color: @grey-0 !important;
       }
@@ -356,7 +356,7 @@
         background: #004c7e;
       }
 
-      .menu>.item {
+      .menu > .item {
         border-color: fade(@grey-0, 20%);
         color: @grey-0;
 
@@ -624,7 +624,7 @@
     cursor: pointer;
     gap: @space-1;
 
-    >i.icon {
+    > i.icon {
       position: absolute;
       top: 50%;
       right: @space-3;
@@ -719,21 +719,21 @@
     position: absolute;
     z-index: @z-index-5;
     top: calc(100% + @space-1);
+    right: 0;
     // Pinned with left/right only, the pattern used by .msfd-articles-list:
     // with width auto the box resolves to the wrapper's padding box, which
     // equals the trigger's outer width, border included. A width: 100% here
     // would over-constrain the rule and make one of left/right dead code.
     left: 0;
-    right: 0;
     // The panel always drops downward, so cap it to the viewport and let it
     // scroll as a whole: a facet opened near the bottom of the page stays
     // reachable instead of falling below the fold.
     max-height: calc(100vh - 2 * @space-4);
-    overflow-y: auto;
     padding: @space-3;
     border: @border-size-1 solid @msfd-border;
     background: @msfd-surface;
     box-shadow: @msfd-shadow;
+    overflow-y: auto;
   }
 
   .msfd-multiselect-controls {
@@ -1392,16 +1392,20 @@
       // as the pinned columns casting a shadow over the cells sliding
       // underneath. With nothing pinned it just shades the left edge.
       left: var(--msfd-sticky-width, 0);
-      background: linear-gradient(to right,
-          @msfd-scroll-cue,
-          fade(@msfd-scroll-cue, 0%));
+      background: linear-gradient(
+        to right,
+        @msfd-scroll-cue,
+        fade(@msfd-scroll-cue, 0%)
+      );
     }
 
     &.is-right {
       right: 0;
-      background: linear-gradient(to left,
-          @msfd-scroll-cue,
-          fade(@msfd-scroll-cue, 0%));
+      background: linear-gradient(
+        to left,
+        @msfd-scroll-cue,
+        fade(@msfd-scroll-cue, 0%)
+      );
     }
   }
 
@@ -1494,7 +1498,6 @@
   // That is the only feedback a table that fits the viewport can give, since
   // nothing moves when such a column is pinned.
   table.msfd-table {
-
     th.msfd-pinned.is-pinned-first::before,
     td.msfd-pinned.is-pinned-first::before,
     th.msfd-pinned.is-pinned-last::after,
@@ -1543,7 +1546,7 @@
     border: @border-size-1 solid @msfd-border;
   }
 
-  .msfd-group+.msfd-group {
+  .msfd-group + .msfd-group {
     margin-top: @space-6;
   }
 
@@ -1719,7 +1722,7 @@
   // features as bullets underneath, plus a Show more/less control when the
   // cell holds more items than the column's maxItems.
   .msfd-cell-grouped {
-    .msfd-cell-group+.msfd-cell-group {
+    .msfd-cell-group + .msfd-cell-group {
       margin-top: @space-2;
     }
 
@@ -2269,7 +2272,7 @@
 // article and reporting period controls, and each result section is a titled
 // list of record cards.
 .msfd-explorer-v2 {
-  .msfd-record-section+.msfd-record-section {
+  .msfd-record-section + .msfd-record-section {
     margin-top: @space-6;
   }
 
@@ -2283,12 +2286,12 @@
 
   .msfd-record-cards {
     display: grid;
+    min-width: 0;
+    gap: @space-3;
     // `minmax(0, 1fr)` rather than the implicit `auto` column: a single
     // long word in a card heading must wrap inside the section instead of
     // widening the grid track past it.
     grid-template-columns: minmax(0, 1fr);
-    gap: @space-3;
-    min-width: 0;
   }
 
   // EEA Design System: the card is drawn with a 1px border (the mockup's
@@ -2297,11 +2300,11 @@
   // status (see RecordCards / statusColor), so it is data driven, not
   // decorative.
   .msfd-record-card {
-    box-sizing: border-box;
+    overflow: hidden;
+    min-width: 0;
     // never wider than the record section it sits in, whatever the content
     max-width: 100%;
-    min-width: 0;
-    overflow: hidden;
+    box-sizing: border-box;
     border: @border-size-1 solid @grey-2;
     // border-radius: @msfd-radius;
     background: @msfd-surface;
@@ -2313,8 +2316,8 @@
 
   .msfd-record-card-header {
     display: flex;
-    align-items: center;
     width: 100%;
+    align-items: center;
     padding: @space-3 @space-4;
     border: none;
     background: none;
@@ -2360,16 +2363,16 @@
   // and the label can never tell different stories. Outlined, not filled: the
   // status text stays high contrast and the card keeps its white surface.
   .msfd-record-card-status {
-    flex: none;
-    align-self: center;
     // long labels (e.g. "Overriding public interest") wrap instead of
     // pushing the card wider than its section
     width: 9em;
+    flex: none;
+    align-self: center;
     padding: @space-1 @space-3;
     border: @border-size-1 solid var(--msfd-status-color, @msfd-border);
+    background: var(--msfd-status-color, @msfd-heading);
     // border-radius: @msfd-radius;
     color: @msfd-surface;
-    background: var(--msfd-status-color, @msfd-heading);
     font-size: @msfd-font-meta;
     font-weight: @font-weight-6;
     line-height: @font-lineheight-1;
@@ -2378,8 +2381,8 @@
 
   .msfd-record-card-summary {
     display: grid;
-    flex: 1;
     min-width: 0;
+    flex: 1;
     gap: @space-2;
   }
 
@@ -2398,9 +2401,9 @@
     // ellipsis there) and grow past that cap into the empty space left by
     // the shorter chips.
     display: flex;
+    overflow: hidden;
     flex-wrap: nowrap;
     gap: @space-2;
-    overflow: hidden;
 
     // Tag/chip token: supplementary background, deep blue-grey text,
     // 0px radius, 4px padding. The sizing is content smart:
@@ -2411,19 +2414,19 @@
     //   with the ellipsis rules shared with the filter chips, cuts it),
     //   while a chip that fits keeps its width and shares the rest.
     .msfd-chip {
+      padding: @space-1;
+      border: none;
+      border-radius: 0;
       // flex: 1 auto;
       // min-width: 0;
       // max-width: 33%;
       margin: 0;
-      padding: @space-1;
-      border: none;
-      border-radius: 0;
       background: @grey-1;
       color: @msfd-text;
       font-size: @msfd-font-meta;
       line-height: @font-lineheight-1;
 
-      >.msfd-chip-text {
+      > .msfd-chip-text {
         min-width: 0;
       }
     }
@@ -2440,8 +2443,8 @@
     // hairline between the header and the expanded record, inset so it does
     // not touch the card edges
     .msfd-record-detail {
-      border-top: @border-size-1 solid @grey-2;
       padding-top: @space-3;
+      border-top: @border-size-1 solid @grey-2;
     }
   }
 
@@ -2469,7 +2472,6 @@
       color: @msfd-text;
       font-size: @msfd-font-data;
       overflow-wrap: anywhere;
-
     }
 
     .msfd-record-empty {
