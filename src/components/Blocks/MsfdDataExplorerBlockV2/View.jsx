@@ -15,12 +15,13 @@ import './styles.less';
 
 // New data explorer block. The backend is a single generic endpoint; the
 // frontend dispatches to a per-article renderer. Each article has its own page
-// and its own block config; the sidebar links to those pages. Articles without
-// a renderer still fall back to the legacy explorer when their page is opened.
+// and its own block config. Articles without a renderer still fall back to the
+// legacy explorer when their page is opened.
 //
-// The layout (sidebar + main content) lives here, so the reporting cycle and
-// the MSFD Articles navigation stay visible on every article page. Only the
-// main content is provided by the per-article renderer.
+// The article and reporting period controls live inside the explorer itself
+// (the Filters panel lead of a React renderer, the Sidebar of the legacy one),
+// so the block view only resolves which article and cycle are active from the
+// block data and the URL.
 const MsfdDataExplorerBlockV2View = (props) => {
   const { editable, data = {} } = props;
   const history = useHistory();
@@ -53,17 +54,10 @@ const MsfdDataExplorerBlockV2View = (props) => {
     article,
   )} cycle-${cycle}`;
 
-  const sidebar = (
-    <Sidebar
-      article={article}
-      cycle={cycle}
-      onSelectCycle={handleSelectCycle}
-    />
-  );
-
-  // React renderers place the sidebar next to their Filters panel and keep the
-  // Results table in a separate, wider row (see the renderer). The legacy
-  // explorer has no such split, so it keeps the two column layout.
+  // React renderers render the article and period controls themselves, as the
+  // lead of their Filters panel (see ScopeControls), so the block view only
+  // hands them the state they need. The legacy explorer has no Filters panel:
+  // it keeps the Sidebar component with those same controls.
   if (Renderer) {
     return (
       <div className={wrapperClass}>
@@ -71,7 +65,7 @@ const MsfdDataExplorerBlockV2View = (props) => {
           {...props}
           article={article}
           cycle={cycle}
-          sidebar={sidebar}
+          onSelectCycle={handleSelectCycle}
         />
       </div>
     );
@@ -84,7 +78,11 @@ const MsfdDataExplorerBlockV2View = (props) => {
           <LegacyView {...props} data={{ ...data, article_select: article }} />
         </main>
 
-        {sidebar}
+        <Sidebar
+          article={article}
+          cycle={cycle}
+          onSelectCycle={handleSelectCycle}
+        />
       </div>
     </div>
   );

@@ -29,9 +29,9 @@ const renderExplorer = (props = {}) =>
     <MemoryRouter>
       <DataExplorer
         config={config}
+        article="marine-units"
         cycle="2024"
         editable
-        sidebar={<aside>Explorer sidebar</aside>}
         {...props}
       />
     </MemoryRouter>,

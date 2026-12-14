@@ -1,0 +1,246 @@
+import React from 'react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import { MemoryRouter } from 'react-router-dom';
+
+import Article1314Explorer, {
+  mergeColumns,
+  mergeFilters,
+} from './Article1314Explorer';
+import { fetchExplorer } from '../api';
+
+jest.mock('../api', () => ({ fetchExplorer: jest.fn() }));
+// The Filters panel renders what it receives as `lead` - the scope controls
+// (article and reporting period) and the record type toggles - so the tests
+// can click them; the facet bands themselves are not under test.
+jest.mock('../components/FilterPanel', () => ({ lead }) => (
+  <div data-testid="filters">{lead}</div>
+));
+jest.mock('../components/RecordCards', () => ({ rows, codeKey }) => (
+  <div data-testid="record-cards">
+    {(rows || []).map((row) => row[codeKey].text).join(', ')}
+  </div>
+));
+jest.mock('../components/PanelLoader', () => () => <div>Loading results</div>);
+
+const cell = (text) => ({ raw: text, text, tooltip: null, empty: !text });
+
+const measuresResponse = {
+  filters: [
+    { name: 'member_states', label: 'Country', type: 'checkboxes' },
+    { name: 'descriptor', label: 'Descriptor', type: 'checkboxes' },
+    { name: 'mru', label: 'Marine reporting unit', type: 'text' },
+    { name: 'measure_category', label: 'Measure category', type: 'checkboxes' },
+  ],
+  columns: [
+    { key: 'MeasureCode', label: 'Measure code' },
+    { key: 'MeasureName', label: 'Measure name' },
+  ],
+  rows: [
+    {
+      MeasureCode: cell('ES-D10-M007'),
+      MeasureName: cell('Reduce single-use plastics'),
+    },
+  ],
+  pagination: { page: 0, pageSize: 10, pageCount: 1, total: 1 },
+};
+
+const exceptionsResponse = {
+  filters: [
+    { name: 'member_states', label: 'Country', type: 'checkboxes' },
+    { name: 'descriptor', label: 'Descriptor', type: 'checkboxes' },
+    { name: 'mru', label: 'Marine reporting unit', type: 'text' },
+    { name: 'exception_type', label: 'Exception type', type: 'checkboxes' },
+  ],
+  columns: [
+    { key: 'Exception_code', label: 'Exception code' },
+    { key: 'Exception_name', label: 'Exception name' },
+  ],
+  rows: [
+    {
+      Exception_code: cell('ES-E01-ABI'),
+      Exception_name: cell('Delayed recovery of benthic habitats'),
+    },
+  ],
+  pagination: { page: 0, pageSize: 10, pageCount: 1, total: 1 },
+};
+
+const renderExplorer = (props = {}) =>
+  render(
+    <MemoryRouter>
+      <Article1314Explorer cycle="2024" editable {...props} />
+    </MemoryRouter>,
+  );
+
+describe('Article1314Explorer', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    fetchExplorer.mockImplementation(({ article, view }) =>
+      Promise.resolve(
+        view === 'filters'
+          ? article === '13'
+            ? { filters: measuresResponse.filters }
+            : { filters: exceptionsResponse.filters }
+          : article === '13'
+            ? measuresResponse
+            : exceptionsResponse,
+      ),
+    );
+  });
+
+  it('fetches both articles and renders the two sections', async () => {
+    renderExplorer();
+
+    expect(
+      await screen.findByText('1 Programmes of measures found'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('1 Exceptions found')).toBeInTheDocument();
+    expect(screen.getAllByTestId('record-cards')).toHaveLength(2);
+    expect(fetchExplorer).toHaveBeenCalledWith(
+      expect.objectContaining({ article: '13', view: 'data' }),
+    );
+    expect(fetchExplorer).toHaveBeenCalledWith(
+      expect.objectContaining({ article: '14', view: 'data' }),
+    );
+  });
+
+  it('merges the filter payloads of both providers', async () => {
+    renderExplorer();
+
+    // the filter request is debounced, so wait for it rather than for the
+    // (immediately rendered) panel
+    await waitFor(() =>
+      expect(fetchExplorer).toHaveBeenCalledWith(
+        expect.objectContaining({ article: '13', view: 'filters' }),
+      ),
+    );
+    expect(fetchExplorer).toHaveBeenCalledWith(
+      expect.objectContaining({ article: '14', view: 'filters' }),
+    );
+  });
+
+  it('mergeFilters keeps shared facets once and appends the new ones', () => {
+    const merged = mergeFilters(
+      [
+        { name: 'member_states' },
+        { name: 'descriptor' },
+        { name: 'measure_category' },
+      ],
+      [{ name: 'member_states' }, { name: 'exception_type' }],
+    );
+
+    expect(merged.map((facet) => facet.name)).toEqual([
+      'member_states',
+      'descriptor',
+      'measure_category',
+      'exception_type',
+    ]);
+  });
+
+  it('mergeColumns unions the column sets, article 13 first', () => {
+    const merged = mergeColumns(
+      [{ key: 'MeasureCode' }, { key: 'CountryCode' }],
+      [{ key: 'CountryCode' }, { key: 'Exception_code' }],
+    );
+
+    expect(merged.map((column) => column.key)).toEqual([
+      'MeasureCode',
+      'CountryCode',
+      'Exception_code',
+    ]);
+  });
+
+  it('hides a section when its record type toggle is switched off', async () => {
+    renderExplorer();
+
+    await screen.findByText('1 Exceptions found');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Exceptions' }));
+
+    expect(screen.queryByText('1 Exceptions found')).not.toBeInTheDocument();
+    expect(
+      screen.getByText('1 Programmes of measures found'),
+    ).toBeInTheDocument();
+  });
+
+  it('leads with the section of the page it is rendered on', async () => {
+    renderExplorer({ article: '14' });
+
+    await screen.findByText('1 Exceptions found');
+
+    // article-14's page names itself and puts the exceptions first
+    expect(
+      screen.getByRole('heading', {
+        name: 'Exceptions and programmes of measures',
+      }),
+    ).toBeInTheDocument();
+
+    const headings = screen
+      .getAllByRole('heading')
+      .map((node) => node.textContent);
+
+    expect(headings.indexOf('1 Exceptions found')).toBeLessThan(
+      headings.indexOf('1 Programmes of measures found'),
+    );
+  });
+
+  it('names the results after article 13 by default', async () => {
+    renderExplorer();
+
+    await screen.findByText('1 Programmes of measures found');
+
+    expect(
+      screen.getByRole('heading', {
+        name: 'Programmes of measures and exceptions',
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the last visible section on', async () => {
+    renderExplorer();
+
+    await screen.findByText('1 Exceptions found');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Exceptions' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Programmes of measures' }),
+    );
+
+    // the measures section could not be switched off: it is the last one
+    expect(
+      screen.getByText('1 Programmes of measures found'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('1 Exceptions found')).not.toBeInTheDocument();
+  });
+});
+
+describe('Article1314Explorer filters lead', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    fetchExplorer.mockImplementation(({ article, view }) =>
+      Promise.resolve(
+        view === 'filters'
+          ? article === '13'
+            ? { filters: measuresResponse.filters }
+            : { filters: exceptionsResponse.filters }
+          : article === '13'
+            ? measuresResponse
+            : exceptionsResponse,
+      ),
+    );
+  });
+
+  it('puts the article and period controls next to the record type toggles', async () => {
+    renderExplorer({ article: 'programmes-of-measures-progress-of-pom' });
+
+    await screen.findByText('1 Programmes of measures found');
+
+    const lead = screen.getByTestId('filters');
+
+    expect(lead).toContainElement(screen.getByText('MSFD Articles'));
+    expect(lead).toContainElement(screen.getByText('Reporting period'));
+    expect(lead).toContainElement(
+      screen.getByRole('button', { name: 'Programmes of measures' }),
+    );
+  });
+});

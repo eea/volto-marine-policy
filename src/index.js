@@ -412,6 +412,7 @@ const applyConfig = (config) => {
     { cssClass: 'large-text', label: 'Large text' },
     { cssClass: 'primary-big-text', label: 'Big text' },
     { cssClass: 'medium-text', label: 'Medium text' },
+    { cssClass: 'normal-text', label: 'Normal text' },
     { cssClass: 'small-text', label: 'Small text' },
     { cssClass: 'blue-text', label: 'Blue text' },
     { cssClass: 'blue-chart-text', label: 'Blue plot-chart text' },

@@ -9,6 +9,10 @@ import { getPeriodConfig, MSFD_ARTICLES, articlePageHref } from '../constants';
 // is a set of links to sibling pages (the page is authored separately with its
 // own block config); the period control is per-article (see PERIOD_CONFIG).
 //
+// Only the legacy explorer (no Filters panel) renders this. The React
+// explorers put the same two controls in the lead band of their Filters panel
+// (see ScopeControls); this component is kept as the fallback layout.
+//
 // The articles list is collapsed by default to keep the sidebar compact. When
 // expanded it is positioned absolutely (see styles.less) so it overlays the
 // content below instead of growing the surrounding grid row.
@@ -17,6 +21,15 @@ const Sidebar = ({ article, cycle, onSelectCycle }) => {
   const location = useLocation();
   const activeArticle = MSFD_ARTICLES.find((item) => item.slug === article);
   const period = getPeriodConfig(article);
+
+  // The closed control shows the active article, e.g.
+  // "Article 9 - Good Environmental Status"; the combined 13/14 entry reads
+  // "Article 13 & 14 Programmes of Measures & Exceptions".
+  const activeLabel = activeArticle
+    ? `Article ${activeArticle.number.replace(' / ', ' & ')} ${
+        activeArticle.number.includes('/') ? '' : '- '
+      }${activeArticle.label}`
+    : 'Select an article';
 
   return (
     <aside className="msfd-sidebar">
@@ -33,11 +46,7 @@ const Sidebar = ({ article, cycle, onSelectCycle }) => {
           aria-controls="msfd-articles-list"
           onClick={() => setArticlesOpen((open) => !open)}
         >
-          <span className="msfd-sidebar-toggle-text">
-            {activeArticle
-              ? `Article ${activeArticle.number} - ${activeArticle.label}`
-              : 'Select an article'}
-          </span>
+          <span className="msfd-sidebar-toggle-text">{activeLabel}</span>
           <Icon name={articlesOpen ? 'dropdown reverse' : 'dropdown'} />
         </button>
 
@@ -57,7 +66,10 @@ const Sidebar = ({ article, cycle, onSelectCycle }) => {
                     aria-current={active ? 'page' : undefined}
                     onClick={() => setArticlesOpen(false)}
                   >
-                    <Icon name={active ? 'caret down' : 'caret right'} />
+                    <Icon
+                      className="msfd-articles-icon"
+                      name={active ? 'caret down' : 'caret right'}
+                    />
                     <span className="msfd-articles-number">
                       Article {item.number}
                     </span>

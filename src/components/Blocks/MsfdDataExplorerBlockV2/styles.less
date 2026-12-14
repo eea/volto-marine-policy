@@ -1,6 +1,8 @@
-// Styles for the React data explorer (v2): a Filters panel and a flat results
-// table in the main column, with the reporting cycle and MSFD Articles
-// navigation in the right sidebar.
+// Styles for the React data explorer (v2): a Filters panel whose top band
+// scopes the whole explorer (article and reporting period, plus the record type
+// toggles of Articles 13/14), the facet bands below it, and a flat results
+// table under both. The legacy explorer keeps its own two column layout with
+// the sidebar (see `.msfd-sidebar` below).
 //
 // Every value below comes from the EEA Design System tokens (colours, type
 // scale, borders, shadows, z-index), so the block follows the theme instead of
@@ -139,19 +141,6 @@
     display: flex;
     flex-direction: column;
     gap: @space-5;
-  }
-
-  // Top row: the Filters panel and the sidebar share one wrapper; the Results
-  // table sits in its own full width wrapper below (see .msfd-results).
-  .msfd-explorer-top {
-    display: grid;
-    align-items: stretch;
-    gap: @space-6;
-    grid-template-columns: minmax(0, 1fr) 300px;
-
-    @media (max-width: 991px) {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 
   // -- panels ----------------------------------------------------------
@@ -293,6 +282,202 @@
     grid-auto-flow: row;
   }
 
+  // The band above the panel header: the article and reporting period controls
+  // (and, for Article 13/14, the record type toggles). The fields share the row
+  // and wrap onto their own line on a narrow panel; the record type keeps its
+  // natural width, because its two toggles must stay on one line.
+  .msfd-filters-lead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: @space-4;
+    border-bottom: @border-size-1 solid @msfd-border;
+    gap: @space-6;
+
+    .msfd-field-label {
+      font-size: 1em;
+    }
+
+    > .msfd-field {
+      // flex: 1 1 220px;
+      min-width: 300px;
+    }
+
+    > .msfd-record-type {
+      flex: 0 0 auto;
+    }
+  }
+
+  // Inverted palette for the lead band: EEA deep blue where the band and its
+  // controls were white, white where they used a dark tone. Scoped to the lead
+  // band so the facet widgets below keep the standard palette, and so the
+  // expanded article list (rendered inside the band) inverts with it.
+  .msfd-filters-lead {
+    background: #004c7e;
+
+    .msfd-field-label,
+    .msfd-period-static,
+    .msfd-scope-toggle,
+    .msfd-scope-toggle i.icon {
+      color: @grey-0;
+    }
+
+    .msfd-scope-toggle {
+      border-color: @grey-0;
+      background: #004c7e;
+
+      &:hover,
+      &.is-open,
+      &[aria-expanded='true'] {
+        border-color: @grey-0;
+      }
+    }
+
+    // Semantic UI paints the closed dropdown and its options with its own
+    // theme defaults, so the trigger and the menu are both restated here.
+    .msfd-cycle-dropdown.ui.dropdown {
+      border-color: @grey-0;
+      background: #004c7e;
+      color: @grey-0;
+
+      > .text,
+      > .dropdown.icon,
+      .divider {
+        color: @grey-0 !important;
+      }
+
+      &:hover,
+      &.active {
+        border-color: @grey-0;
+      }
+
+      .menu {
+        border-color: @grey-0;
+        background: #004c7e;
+      }
+
+      .menu > .item {
+        border-color: fade(@grey-0, 20%);
+        color: @grey-0;
+
+        &:hover,
+        &.active {
+          background: fade(@grey-0, 12%);
+          color: @grey-0;
+        }
+      }
+    }
+
+    .msfd-toggles .msfd-toggle {
+      border-color: @grey-3;
+      background: @grey-2;
+      color: @grey-4;
+
+      &:hover {
+        border-color: @grey-3;
+      }
+
+      // Enabled: blue fill with white text. The disabled state stays grey so an
+      // inactive record type visibly recedes next to the active one.
+      &.is-selected {
+        border-color: @grey-0;
+        background: #004c7e;
+        color: @grey-0;
+      }
+    }
+
+    .msfd-articles-list {
+      border-color: @grey-0;
+      background: #004c7e;
+    }
+
+    .msfd-articles-link {
+      color: @grey-0;
+
+      i.icon {
+        color: @grey-0;
+      }
+
+      &:hover {
+        color: @grey-0;
+      }
+    }
+
+    .msfd-articles-label {
+      color: @grey-0;
+    }
+
+    .msfd-articles-item.is-active {
+      background: @grey-0;
+
+      .msfd-articles-link,
+      .msfd-articles-link i.icon,
+      .msfd-articles-label {
+        color: #004c7e;
+      }
+    }
+  }
+
+  // The article control of the lead band: the closed control reads like every
+  // other field (label over widget); the expanded list overlays the facet
+  // bands below, so opening it does not push them down.
+  .msfd-scope-articles {
+    position: relative;
+
+    &.is-open {
+      z-index: @z-index-5;
+    }
+  }
+
+  .msfd-scope-toggle {
+    display: flex;
+    overflow: hidden;
+    width: 100%;
+    min-height: 40px;
+    align-items: center;
+    justify-content: space-between;
+    padding: @space-2 @space-3;
+    border: @border-size-1 solid @msfd-border;
+    border-radius: @msfd-radius;
+    background: @msfd-surface;
+    color: @msfd-heading;
+    cursor: pointer;
+    font-size: @msfd-font-data;
+    font-weight: @font-weight-7;
+    gap: @space-2;
+    text-align: left;
+
+    i.icon {
+      flex: none;
+      margin: 0;
+      color: @msfd-muted;
+      font-size: @font-size-1;
+      transition: transform 120ms ease-in-out;
+    }
+
+    // The caret points down while the list is closed and up while it is open.
+    &[aria-expanded='true'] i.icon {
+      transform: rotate(180deg);
+    }
+
+    &:hover,
+    &.is-open {
+      border-color: @msfd-accent;
+    }
+
+    &:focus-visible {
+      outline: @border-size-2 solid @blue-2;
+      outline-offset: @space-1;
+    }
+  }
+
+  .msfd-scope-toggle-text {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .msfd-filter-group {
     padding: @space-4;
     border-bottom: @border-size-1 solid @msfd-border;
@@ -330,6 +515,14 @@
     // the whole row: a slider needs the width to be precise.
     &.is-wide {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    // Three columns squeeze each facet to ~215px in the 768–991px band, which
+    // leaves the multi-select panels (pinned to the trigger's width) barely
+    // room for a label; give them a second column until the single-column
+    // layout takes over.
+    @media (max-width: 991px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     @media (max-width: 767px) {
@@ -421,10 +614,11 @@
   .msfd-multiselect-trigger {
     position: relative;
     display: flex;
-    min-height: 40px;
+    // min-height: 40px;
     flex-wrap: wrap;
     align-items: center;
-    padding: @space-1 30px @space-1 @space-2;
+    // padding: @space-1 30px @space-1 @space-2;
+    padding-left: @space-1;
     border: @border-size-1 solid @msfd-border;
     background: @msfd-surface;
     cursor: pointer;
@@ -524,14 +718,22 @@
   .msfd-multiselect-panel {
     position: absolute;
     z-index: @z-index-5;
-    top: calc(100% + 4px);
+    top: calc(100% + @space-1);
+    right: 0;
+    // Pinned with left/right only, the pattern used by .msfd-articles-list:
+    // with width auto the box resolves to the wrapper's padding box, which
+    // equals the trigger's outer width, border included. A width: 100% here
+    // would over-constrain the rule and make one of left/right dead code.
     left: 0;
-    width: 320px;
-    max-width: 90vw;
+    // The panel always drops downward, so cap it to the viewport and let it
+    // scroll as a whole: a facet opened near the bottom of the page stays
+    // reachable instead of falling below the fold.
+    max-height: calc(100vh - 2 * @space-4);
     padding: @space-3;
     border: @border-size-1 solid @msfd-border;
     background: @msfd-surface;
     box-shadow: @msfd-shadow;
+    overflow-y: auto;
   }
 
   .msfd-multiselect-controls {
@@ -1304,21 +1506,35 @@
     }
   }
 
-  // At the origin the table's own left border is still on screen, so the first
-  // pinned column would only double it. Once scrolled, the border has left with
-  // the content and the edge above takes over.
-  .msfd-table-frame:not(.is-scrolled) table.msfd-table {
-    th.msfd-pinned.is-pinned-first::before,
-    td.msfd-pinned.is-pinned-first::before {
-      display: none;
-    }
+  // While a column is pinned, the table's own left border steps aside and the
+  // first pinned column above draws the edge instead — at every scroll position,
+  // never only once scrolled.
+  //
+  // The border is removed, not merely made transparent: a transparent border
+  // still occupies its 1px, so the pinned cell would sit 1px right of the table
+  // edge at the origin but flush with it once stuck — and the edge would jump a
+  // pixel every time the table crosses the origin (it reads as the pinned column
+  // shaking while scrolling). With the border gone, the cell's natural position
+  // and its stuck position are the same, and the edge stays put.
+  //
+  // The edge must not lean on the table border at the origin anyway (the old
+  // `is-scrolled` toggle did): with sticky cells present, Chromium does not
+  // reliably repaint a collapsed table border after the box has been scrolled
+  // horizontally — on a fractional page offset the left border stays gone after
+  // scrolling back to the origin, which read as the pinned column losing its
+  // edge.
+  .msfd-table-frame.has-pin table.msfd-table {
+    border-left: none;
   }
 
   .msfd-group table.msfd-table {
     border: none;
 
-    // The group itself is a bordered box that does not scroll with the table, so
-    // its left edge is already on screen: a second one here would double it.
+    // The group itself is a bordered box that does not scroll with the table,
+    // so its left edge is already on screen at every scroll position: a second
+    // one here would double it. The table has no border of its own to step
+    // aside (`has-pin` above finds nothing to turn transparent), so the pinned
+    // column simply leans on the group's edge.
     th.msfd-pinned.is-pinned-first::before,
     td.msfd-pinned.is-pinned-first::before {
       display: none;
@@ -1842,6 +2058,9 @@
   }
 
   // -- sidebar ---------------------------------------------------------
+  // Kept for the legacy explorer, which has no Filters panel to host the
+  // article and period controls; the React explorers render them in the lead
+  // band of the panel instead (see .msfd-filters-lead / ScopeControls).
   .msfd-sidebar {
     display: flex;
     flex-direction: column;
@@ -1990,7 +2209,9 @@
   .msfd-articles-link {
     display: flex;
     width: 100%;
-    align-items: center;
+    // the number and the label stack into two rows (top aligned with the
+    // caret), so the label has the full width left of the icon
+    align-items: flex-start;
     padding: @space-2 @space-3;
     border: none;
     background: transparent;
@@ -2024,11 +2245,257 @@
     font-weight: @font-weight-7;
   }
 
+  // The number and the label stack into two rows: "Article 13 / 14" over
+  // "Programmes of Measures & Exceptions" for the combined entry, the same
+  // shape for the single article entries.
+  .msfd-articles-number,
   .msfd-articles-label {
+    display: block;
     overflow: hidden;
     min-width: 0;
-    flex: 1;
+    max-width: 100%;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .msfd-articles-label {
+    color: @msfd-muted;
+  }
+
+  .msfd-articles-item.is-active .msfd-articles-label {
+    color: inherit;
+  }
+}
+
+// -- combined Article 13/14 explorer -------------------------------------
+// The record type toggles sit in the Filters panel lead band, next to the
+// article and reporting period controls, and each result section is a titled
+// list of record cards.
+.msfd-explorer-v2 {
+  .msfd-record-section + .msfd-record-section {
+    margin-top: @space-6;
+  }
+
+  .msfd-record-section-title {
+    margin: 0 0 @space-3;
+    color: @msfd-heading;
+    font-size: @msfd-font-data;
+    font-weight: @font-weight-7;
+    line-height: @font-lineheight-0;
+  }
+
+  .msfd-record-cards {
+    display: grid;
+    min-width: 0;
+    gap: @space-3;
+    // `minmax(0, 1fr)` rather than the implicit `auto` column: a single
+    // long word in a card heading must wrap inside the section instead of
+    // widening the grid track past it.
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // EEA Design System: the card is drawn with a 1px border (the mockup's
+  // soft shadow is replaced by the border + @msfd-radius), and the accent
+  // stripe marks the leading edge. The stripe colour encodes the record's
+  // status (see RecordCards / statusColor), so it is data driven, not
+  // decorative.
+  .msfd-record-card {
+    overflow: hidden;
+    min-width: 0;
+    // never wider than the record section it sits in, whatever the content
+    max-width: 100%;
+    box-sizing: border-box;
+    border: @border-size-1 solid @grey-2;
+    // border-radius: @msfd-radius;
+    background: @msfd-surface;
+
+    &.has-accent {
+      border-left: 4px solid var(--msfd-card-accent, @msfd-heading);
+    }
+  }
+
+  .msfd-record-card-header {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    padding: @space-3 @space-4;
+    border: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    gap: @space-4;
+    text-align: left;
+
+    &:hover .msfd-record-card-heading {
+      color: @msfd-link;
+    }
+
+    &:focus-visible {
+      outline: 0.2rem solid @blue-2;
+      outline-offset: -2px;
+    }
+
+    i.icon {
+      flex: none;
+      align-self: center;
+      margin: 0;
+      color: @msfd-muted;
+      font-size: @font-size-0;
+    }
+  }
+
+  // The section's constant category title ("MEASURE" / "EXCEPTION"): the
+  // label style from the type scale (12px, 500, tracked, uppercase).
+  .msfd-record-card-title {
+    flex: none;
+    align-self: flex-start;
+    padding-top: @space-05;
+    color: @msfd-muted;
+    font-size: @msfd-font-meta;
+    font-weight: @font-weight-5;
+    letter-spacing: @font-letterspacing-4;
+    line-height: @font-lineheight-1;
+    text-transform: uppercase;
+  }
+
+  // The record's state badge (implementation status / exception type). It is
+  // painted with the same colour as the card's accent stripe, so the stripe
+  // and the label can never tell different stories. Outlined, not filled: the
+  // status text stays high contrast and the card keeps its white surface.
+  .msfd-record-card-status {
+    // long labels (e.g. "Overriding public interest") wrap instead of
+    // pushing the card wider than its section
+    width: 9em;
+    flex: none;
+    align-self: center;
+    padding: @space-1 @space-3;
+    border: @border-size-1 solid var(--msfd-status-color, @msfd-border);
+    background: var(--msfd-status-color, @msfd-heading);
+    // border-radius: @msfd-radius;
+    color: @msfd-surface;
+    font-size: @msfd-font-meta;
+    font-weight: @font-weight-6;
+    line-height: @font-lineheight-1;
+    text-align: center;
+  }
+
+  .msfd-record-card-summary {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    gap: @space-2;
+  }
+
+  .msfd-record-card-heading {
+    min-width: 0;
+    color: @blue-6;
+    font-size: @msfd-font-prose;
+    font-weight: @font-weight-7;
+    line-height: @font-lineheight-2;
+    overflow-wrap: anywhere;
+  }
+
+  .msfd-record-card-chips {
+    // one row only, never overflowing the card: the chips keep their
+    // content width up to a third of the row (a long value is cut with an
+    // ellipsis there) and grow past that cap into the empty space left by
+    // the shorter chips.
+    display: flex;
+    overflow: hidden;
+    flex-wrap: nowrap;
+    gap: @space-2;
+
+    // Tag/chip token: supplementary background, deep blue-grey text,
+    // 0px radius, 4px padding. The sizing is content smart:
+    // - `flex: 1 auto` sizes a chip to its text and lets it grow into
+    //   whatever space the row has left,
+    // - `min-width: 0` is what makes the cap bite: a chip whose text is
+    //   longer than 33% shrinks down to the cap (and `.msfd-chip-text`,
+    //   with the ellipsis rules shared with the filter chips, cuts it),
+    //   while a chip that fits keeps its width and shares the rest.
+    .msfd-chip {
+      padding: @space-1;
+      border: none;
+      border-radius: 0;
+      // flex: 1 auto;
+      // min-width: 0;
+      // max-width: 33%;
+      margin: 0;
+      background: @grey-1;
+      color: @msfd-text;
+      font-size: @msfd-font-meta;
+      line-height: @font-lineheight-1;
+
+      > .msfd-chip-text {
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 767px) {
+      display: none;
+    }
+  }
+
+  .msfd-record-card-body {
+    padding: 0 @space-4 @space-4;
+    overflow-x: auto;
+
+    // hairline between the header and the expanded record, inset so it does
+    // not touch the card edges
+    .msfd-record-detail {
+      padding-top: @space-3;
+      border-top: @border-size-1 solid @grey-2;
+    }
+  }
+
+  // The expanded record: one label/value row per column.
+  .msfd-record-detail {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: @space-2 @space-3;
+      border-top: @border-size-1 solid @msfd-border;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      width: 260px;
+      color: @msfd-heading;
+      font-size: @msfd-font-data;
+      font-weight: @font-weight-7;
+    }
+
+    td {
+      color: @msfd-text;
+      font-size: @msfd-font-data;
+      overflow-wrap: anywhere;
+    }
+
+    .msfd-record-empty {
+      color: @msfd-muted;
+    }
+
+    // Multi-valued cells render as a bulleted list, one item per packed
+    // token (the serializer guarantees plain text items).
+    .msfd-record-detail-list {
+      padding-left: @space-4;
+      margin: 0;
+
+      li {
+        margin: 0 0 @space-05;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+    }
+
+    tr:first-child th,
+    tr:first-child td {
+      border-top: none;
+    }
   }
 }
