@@ -483,6 +483,21 @@ body.custom-page-header .breadcrumbs {
   }
 }
 
+// Key messages bullet list.
+// Add the `key-messages-bullet-list` class to a block (or straight to its
+// `ul`) to enlarge its bullet glyphs without changing the item text.
+#page-document {
+
+  .key-messages-bullet-list ul>li,
+  ul.key-messages-bullet-list>li {
+
+    // The EEA list theme fixes the bullet glyph at @bulletSize (1.1rem).
+    &::before {
+      font-size: 2rem;
+    }
+  }
+}
+
 // "Borderless" call to action: the CTA is rendered with the inverted primary
 // button theme (white fill + primary inset border). Here it loses the button
 // chrome and behaves like a plain link instead: no fill, no border, no
