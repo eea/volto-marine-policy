@@ -173,7 +173,10 @@ const Article1314Explorer = (props) => {
     exceptions: true,
   });
 
-  const [filters, setFilters] = React.useState([]);
+  const [filtersByArticle, setFiltersByArticle] = React.useState({
+    measures: [],
+    exceptions: [],
+  });
   const [loadingFilters, setLoadingFilters] = React.useState(true);
   const [dataByArticle, setDataByArticle] = React.useState({});
   const [loadingByArticle, setLoadingByArticle] = React.useState({});
@@ -199,16 +202,23 @@ const Article1314Explorer = (props) => {
     (section) => visible[section.key],
   );
 
-  // The results panel is named after the article whose page is open.
-  const ownSection = SECTIONS.find((section) => section.article === article);
-  const otherSection = SECTIONS.find((section) => section.article !== article);
-  const resultsTitle =
-    ownSection && otherSection
-      ? `${ownSection.subject} and ${otherSection.subject.toLowerCase()}`
-      : 'Measures and exceptions';
+  // Keep each provider's facets, but only expose the facets belonging to the
+  // record types that are currently visible. In particular, using an empty
+  // payload for a hidden provider removes its article-specific facets while
+  // retaining the shared facets from the remaining provider (and its counts).
+  const filters = React.useMemo(
+    () =>
+      mergeFilters(
+        visible.measures ? filtersByArticle.measures : [],
+        visible.exceptions ? filtersByArticle.exceptions : [],
+      ),
+    [filtersByArticle, visible],
+  );
 
-  // Filters: both providers are asked (the panel needs the whole facet set
-  // regardless of which sections are visible) and the payloads are merged.
+  // Filters: both providers are asked so their facet sets are available when
+  // a record type is switched back on. The visible payload is derived above;
+  // this also makes a record-type change hide filters without waiting for a
+  // new request.
   React.useEffect(() => {
     let cancelled = false;
     setLoadingFilters(true);
@@ -225,10 +235,10 @@ const Article1314Explorer = (props) => {
         ),
       )
         .then(([measures, exceptions]) => {
-          if (!cancelled) setFilters(mergeFilters(measures, exceptions));
+          if (!cancelled) setFiltersByArticle({ measures, exceptions });
         })
         .catch(() => {
-          if (!cancelled) setFilters([]);
+          if (!cancelled) setFiltersByArticle({ measures: [], exceptions: [] });
         })
         .finally(() => {
           if (!cancelled) setLoadingFilters(false);
@@ -472,9 +482,7 @@ const Article1314Explorer = (props) => {
       />
 
       <section className="msfd-panel msfd-results">
-        <div className="msfd-panel-header msfd-results-header">
-          <h2 className="msfd-panel-title">{resultsTitle}</h2>
-
+        <div className="msfd-panel-header msfd-results-header is-actions-only">
           <div className="msfd-results-actions">
             <button
               type="button"

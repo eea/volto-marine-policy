@@ -49,8 +49,7 @@
 // design system, written out with literal alpha because the tokens express it as
 // `calc()` inside `hsla()`, which not every browser EEA targets accepts — an
 // unsupported value would silently drop the shadow instead of degrading.
-@msfd-shadow:
-  0 3px 5px -2px fade(@blue-grey-6, 4%),
+@msfd-shadow: 0 3px 5px -2px fade(@blue-grey-6, 4%),
   0 7px 14px -5px fade(@blue-grey-6, 6%);
 @msfd-shadow-thumb: 0 1px 2px -1px fade(@blue-grey-6, 10%);
 // Range slider geometry: the thumb is a circle whose centre is the value, so the
@@ -106,6 +105,7 @@
 // The pulse that points at the pin checkboxes while the hint is up. Declared at
 // the top level so it is emitted once, not per nesting level.
 @keyframes msfd-pin-pulse {
+
   0%,
   100% {
     box-shadow: 0 0 0 0 fade(@msfd-link, 0%);
@@ -298,12 +298,12 @@
       font-size: 1em;
     }
 
-    > .msfd-field {
+    >.msfd-field {
       // flex: 1 1 220px;
       min-width: 300px;
     }
 
-    > .msfd-record-type {
+    >.msfd-record-type {
       flex: 0 0 auto;
     }
   }
@@ -340,8 +340,8 @@
       background: #004c7e;
       color: @grey-0;
 
-      > .text,
-      > .dropdown.icon,
+      >.text,
+      >.dropdown.icon,
       .divider {
         color: @grey-0 !important;
       }
@@ -356,7 +356,7 @@
         background: #004c7e;
       }
 
-      .menu > .item {
+      .menu>.item {
         border-color: fade(@grey-0, 20%);
         color: @grey-0;
 
@@ -614,17 +614,23 @@
   .msfd-multiselect-trigger {
     position: relative;
     display: flex;
-    // min-height: 40px;
+    // Fixed minimum height (the same as .msfd-scope-toggle): the trigger is
+    // height: auto, so without it the box shrinks to its content — a chip is
+    // only 20px tall while the empty "All" placeholder pads out taller, and a
+    // selected facet visibly collapsed below its unselected neighbours.
+    // Right padding reserves room for the absolutely positioned chevron so
+    // chips wrap above it instead of under it.
+    box-sizing: border-box;
+    min-height: 40px;
     flex-wrap: wrap;
     align-items: center;
-    // padding: @space-1 30px @space-1 @space-2;
-    padding-left: @space-1;
+    padding: @space-1 30px @space-1 @space-2;
     border: @border-size-1 solid @msfd-border;
     background: @msfd-surface;
     cursor: pointer;
     gap: @space-1;
 
-    > i.icon {
+    >i.icon {
       position: absolute;
       top: 50%;
       right: @space-3;
@@ -655,8 +661,12 @@
   }
 
   .msfd-multiselect-placeholder {
-    padding: @space-1 @space-2;
+    // No padding of its own: the trigger's min-height and padding now set the
+    // height, so the empty state and the chip state measure identically.
+    padding: 0;
     color: @msfd-muted;
+    font-size: @msfd-font-data;
+    line-height: @font-lineheight-0;
   }
 
   .msfd-chips {
@@ -666,11 +676,16 @@
   }
 
   // Tag shape: sharp corners, grey/blue-grey tint, body-caption type.
+  // A fixed height (not just vertical padding) so a chip never sets the
+  // trigger's height: it stays well inside the trigger's 40px minimum, and
+  // multiple wrapped chips grow the trigger instead of it collapsing.
   .msfd-chip {
     display: inline-flex;
+    box-sizing: border-box;
+    height: 28px;
     max-width: 100%;
     align-items: center;
-    padding: @space-05 @space-1 @space-05 @space-2;
+    padding: 0 @space-1 0 @space-2;
     border-radius: @msfd-radius;
     background: @msfd-surface-tint;
     color: @msfd-heading;
@@ -1392,20 +1407,16 @@
       // as the pinned columns casting a shadow over the cells sliding
       // underneath. With nothing pinned it just shades the left edge.
       left: var(--msfd-sticky-width, 0);
-      background: linear-gradient(
-        to right,
-        @msfd-scroll-cue,
-        fade(@msfd-scroll-cue, 0%)
-      );
+      background: linear-gradient(to right,
+          @msfd-scroll-cue,
+          fade(@msfd-scroll-cue, 0%));
     }
 
     &.is-right {
       right: 0;
-      background: linear-gradient(
-        to left,
-        @msfd-scroll-cue,
-        fade(@msfd-scroll-cue, 0%)
-      );
+      background: linear-gradient(to left,
+          @msfd-scroll-cue,
+          fade(@msfd-scroll-cue, 0%));
     }
   }
 
@@ -1498,6 +1509,7 @@
   // That is the only feedback a table that fits the viewport can give, since
   // nothing moves when such a column is pinned.
   table.msfd-table {
+
     th.msfd-pinned.is-pinned-first::before,
     td.msfd-pinned.is-pinned-first::before,
     th.msfd-pinned.is-pinned-last::after,
@@ -1546,7 +1558,7 @@
     border: @border-size-1 solid @msfd-border;
   }
 
-  .msfd-group + .msfd-group {
+  .msfd-group+.msfd-group {
     margin-top: @space-6;
   }
 
@@ -1722,7 +1734,7 @@
   // features as bullets underneath, plus a Show more/less control when the
   // cell holds more items than the column's maxItems.
   .msfd-cell-grouped {
-    .msfd-cell-group + .msfd-cell-group {
+    .msfd-cell-group+.msfd-cell-group {
       margin-top: @space-2;
     }
 
@@ -2272,14 +2284,22 @@
 // article and reporting period controls, and each result section is a titled
 // list of record cards.
 .msfd-explorer-v2 {
-  .msfd-record-section + .msfd-record-section {
+
+  // The combined Article 13/14 explorer has no results title, so its header
+  // contains only the actions: push them to the right instead of leaving
+  // them at the start of the flex header.
+  .msfd-results-header.is-actions-only {
+    justify-content: flex-end;
+  }
+
+  .msfd-record-section+.msfd-record-section {
     margin-top: @space-6;
   }
 
   .msfd-record-section-title {
     margin: 0 0 @space-3;
     color: @msfd-heading;
-    font-size: @msfd-font-data;
+    font-size: @msfd-font-title;
     font-weight: @font-weight-7;
     line-height: @font-lineheight-0;
   }
@@ -2426,7 +2446,7 @@
       font-size: @msfd-font-meta;
       line-height: @font-lineheight-1;
 
-      > .msfd-chip-text {
+      >.msfd-chip-text {
         min-width: 0;
       }
     }

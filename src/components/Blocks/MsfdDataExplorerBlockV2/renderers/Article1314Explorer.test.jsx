@@ -13,8 +13,13 @@ jest.mock('../api', () => ({ fetchExplorer: jest.fn() }));
 // The Filters panel renders what it receives as `lead` - the scope controls
 // (article and reporting period) and the record type toggles - so the tests
 // can click them; the facet bands themselves are not under test.
-jest.mock('../components/FilterPanel', () => ({ lead }) => (
-  <div data-testid="filters">{lead}</div>
+jest.mock('../components/FilterPanel', () => ({ lead, filters }) => (
+  <div data-testid="filters">
+    {lead}
+    <div data-testid="filter-names">
+      {filters.map((facet) => facet.name).join(',')}
+    </div>
+  </div>
 ));
 jest.mock('../components/RecordCards', () => ({ rows, codeKey }) => (
   <div data-testid="record-cards">
@@ -30,6 +35,7 @@ const measuresResponse = {
     { name: 'member_states', label: 'Country', type: 'checkboxes' },
     { name: 'descriptor', label: 'Descriptor', type: 'checkboxes' },
     { name: 'mru', label: 'Marine reporting unit', type: 'text' },
+    { name: 'ktm_typology', label: 'KTM / typology', type: 'checkboxes' },
     { name: 'measure_category', label: 'Measure category', type: 'checkboxes' },
   ],
   columns: [
@@ -82,8 +88,8 @@ describe('Article1314Explorer', () => {
             ? { filters: measuresResponse.filters }
             : { filters: exceptionsResponse.filters }
           : article === '13'
-            ? measuresResponse
-            : exceptionsResponse,
+          ? measuresResponse
+          : exceptionsResponse,
       ),
     );
   });
@@ -163,18 +169,55 @@ describe('Article1314Explorer', () => {
     ).toBeInTheDocument();
   });
 
+  it('hides Article 13 filters when measures are hidden', async () => {
+    renderExplorer();
+
+    await waitFor(() =>
+      expect(screen.getByTestId('filter-names')).toHaveTextContent(
+        'member_states,descriptor,mru,ktm_typology,measure_category,exception_type',
+      ),
+    );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Programmes of measures' }),
+    );
+
+    expect(screen.getByTestId('filter-names')).toHaveTextContent(
+      'member_states,descriptor,mru,exception_type',
+    );
+    expect(screen.getByTestId('filter-names')).not.toHaveTextContent(
+      'ktm_typology',
+    );
+    expect(screen.getByTestId('filter-names')).not.toHaveTextContent(
+      'measure_category',
+    );
+  });
+
+  it('hides Article 14 filters when exceptions are hidden', async () => {
+    renderExplorer();
+
+    await waitFor(() =>
+      expect(screen.getByTestId('filter-names')).toHaveTextContent(
+        'member_states,descriptor,mru,ktm_typology,measure_category,exception_type',
+      ),
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Exceptions' }));
+
+    expect(screen.getByTestId('filter-names')).toHaveTextContent(
+      'member_states,descriptor,mru,ktm_typology,measure_category',
+    );
+    expect(screen.getByTestId('filter-names')).not.toHaveTextContent(
+      'exception_type',
+    );
+  });
+
   it('leads with the section of the page it is rendered on', async () => {
     renderExplorer({ article: '14' });
 
     await screen.findByText('1 Exceptions found');
 
-    // article-14's page names itself and puts the exceptions first
-    expect(
-      screen.getByRole('heading', {
-        name: 'Exceptions and programmes of measures',
-      }),
-    ).toBeInTheDocument();
-
+    // article-14's page puts the exceptions first
     const headings = screen
       .getAllByRole('heading')
       .map((node) => node.textContent);
@@ -184,16 +227,25 @@ describe('Article1314Explorer', () => {
     );
   });
 
-  it('names the results after article 13 by default', async () => {
+  it('does not render a combined results title', async () => {
     renderExplorer();
 
     await screen.findByText('1 Programmes of measures found');
 
     expect(
-      screen.getByRole('heading', {
+      screen.queryByRole('heading', {
         name: 'Programmes of measures and exceptions',
       }),
-    ).toBeInTheDocument();
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Measures and exceptions' }),
+    ).not.toBeInTheDocument();
+    // With no title left in the header, the download action is right-aligned.
+    expect(
+      screen
+        .getByRole('button', { name: /Download results \(CSV\)/ })
+        .closest('.msfd-results-header'),
+    ).toHaveClass('is-actions-only');
   });
 
   it('keeps the last visible section on', async () => {
@@ -224,8 +276,8 @@ describe('Article1314Explorer filters lead', () => {
             ? { filters: measuresResponse.filters }
             : { filters: exceptionsResponse.filters }
           : article === '13'
-            ? measuresResponse
-            : exceptionsResponse,
+          ? measuresResponse
+          : exceptionsResponse,
       ),
     );
   });
