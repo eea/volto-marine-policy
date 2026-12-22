@@ -27,6 +27,24 @@ jest.mock('../components/RecordCards', () => ({ rows, codeKey }) => (
   </div>
 ));
 jest.mock('../components/PanelLoader', () => () => <div>Loading results</div>);
+jest.mock('../components/SummaryInsights', () => ({ summary, loading }) => (
+  <div data-testid="summary-insights">
+    {loading ? (
+      'Loading summary'
+    ) : summary ? (
+      <>
+        {summary.cards.map((card) => (
+          <span key={card.key}>
+            {card.label}: {card.value}
+          </span>
+        ))}
+        {summary.charts.map((chart) => (
+          <div key={chart.key}>{chart.title}</div>
+        ))}
+      </>
+    ) : null}
+  </div>
+));
 
 const cell = (text) => ({ raw: text, text, tooltip: null, empty: !text });
 
@@ -78,20 +96,45 @@ const renderExplorer = (props = {}) =>
     </MemoryRouter>,
   );
 
+const summaryResponse = {
+  summary: {
+    cards: [
+      { key: 'mru_count', label: 'Marine Reporting Units', value: 5 },
+      { key: 'member_states', label: 'Member States', value: 2 },
+      { key: 'regions', label: 'Regions / Subregions', value: 2 },
+    ],
+    charts: [
+      { key: 'measure_category', title: 'Measures by category' },
+      { key: 'implementation_status', title: 'Implementation status' },
+      { key: 'update_type', title: 'Update type' },
+      { key: 'source_policy', title: 'Source policy' },
+      { key: 'exception_type', title: 'Exceptions by type' },
+    ],
+  },
+};
+
+const mockExplorerRequests = () => {
+  fetchExplorer.mockImplementation(({ article, view }) => {
+    if (view === 'filters') {
+      return Promise.resolve(
+        article === '13'
+          ? { filters: measuresResponse.filters }
+          : { filters: exceptionsResponse.filters },
+      );
+    }
+
+    if (view === 'summary') return Promise.resolve(summaryResponse);
+
+    return Promise.resolve(
+      article === '13' ? measuresResponse : exceptionsResponse,
+    );
+  });
+};
+
 describe('Article1314Explorer', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    fetchExplorer.mockImplementation(({ article, view }) =>
-      Promise.resolve(
-        view === 'filters'
-          ? article === '13'
-            ? { filters: measuresResponse.filters }
-            : { filters: exceptionsResponse.filters }
-          : article === '13'
-            ? measuresResponse
-            : exceptionsResponse,
-      ),
-    );
+    mockExplorerRequests();
   });
 
   it('fetches both articles and renders the two sections', async () => {
@@ -264,22 +307,48 @@ describe('Article1314Explorer', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText('1 Exceptions found')).not.toBeInTheDocument();
   });
+
+  it('fetches one combined summary and renders its cards and charts', async () => {
+    renderExplorer();
+
+    expect(
+      await screen.findByText('Marine Reporting Units: 5'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Measures by category')).toBeInTheDocument();
+    expect(screen.getByText('Exceptions by type')).toBeInTheDocument();
+    expect(fetchExplorer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        article: '13/14',
+        view: 'summary',
+        selections: expect.objectContaining({
+          record_types: ['13', '14'],
+        }),
+      }),
+    );
+  });
+
+  it('updates the summary request when the record type changes', async () => {
+    renderExplorer();
+
+    await screen.findByText('1 Exceptions found');
+    fireEvent.click(screen.getByRole('button', { name: 'Exceptions' }));
+
+    await waitFor(() =>
+      expect(fetchExplorer).toHaveBeenCalledWith(
+        expect.objectContaining({
+          article: '13/14',
+          view: 'summary',
+          selections: expect.objectContaining({ record_types: ['13'] }),
+        }),
+      ),
+    );
+  });
 });
 
 describe('Article1314Explorer filters lead', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    fetchExplorer.mockImplementation(({ article, view }) =>
-      Promise.resolve(
-        view === 'filters'
-          ? article === '13'
-            ? { filters: measuresResponse.filters }
-            : { filters: exceptionsResponse.filters }
-          : article === '13'
-            ? measuresResponse
-            : exceptionsResponse,
-      ),
-    );
+    mockExplorerRequests();
   });
 
   it('puts the article and period controls next to the record type toggles', async () => {

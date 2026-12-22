@@ -191,10 +191,13 @@ export const RANGE_NULL_TOKEN = 'null';
 // 2018/2024 also report area), Article 7 exposes a count-based one, and
 // Article 9 exposes one for all three periods.
 // Adding a cycle here is all the frontend needs once the provider implements
-// `_build_summary`.
+// `_build_summary`. Articles 13/14 use a combined renderer and a synthetic
+// `13/14` summary endpoint so their cards can be unioned across record types.
 export const SUMMARY_CYCLES = {
   4: ['2024', '2018', '2012'],
   7: ['2012'],
   9: ['2024', '2018', '2012'],
+  13: ['2024'],
+  14: ['2024'],
   19.3: ['2024', '2020', '2018', '2012'],
 };

@@ -8,6 +8,7 @@ import { DEFAULT_PAGE_SIZE } from '../constants';
 import FilterPanel from '../components/FilterPanel';
 import ScopeControls from '../components/ScopeControls';
 import RecordCards from '../components/RecordCards';
+import SummaryInsights from '../components/SummaryInsights';
 import { downloadCsv } from '../csv';
 
 const FETCH_DEBOUNCE = 200;
@@ -220,8 +221,8 @@ const RecordTypeToggles = ({ visible, onToggle }) => (
 );
 
 // Combined Article 13 + 14 explorer: one Filters panel (the shared facets
-// plus the article specific bands), then one card list per active section.
-// There is no Summary & insights for this pair of articles yet.
+// plus the article specific bands), one combined Summary & insights panel,
+// then one card list per active section.
 const Article1314Explorer = (props) => {
   const { editable, article = '13', cycle = '2024', onSelectCycle } = props;
   const history = useHistory();
@@ -252,6 +253,8 @@ const Article1314Explorer = (props) => {
   const [error, setError] = React.useState(null);
   const [downloading, setDownloading] = React.useState(false);
   const [downloadNotice, setDownloadNotice] = React.useState(null);
+  const [summary, setSummary] = React.useState(null);
+  const [loadingSummary, setLoadingSummary] = React.useState(true);
 
   const selectionsKey = JSON.stringify(selections);
 
@@ -269,6 +272,12 @@ const Article1314Explorer = (props) => {
 
   const activeSections = orderedSections.filter(
     (section) => visible[section.key],
+  );
+  // The combined summary endpoint needs the active article ids to union the
+  // cards and include only the corresponding charts. Sort them so changing
+  // the page's section order does not cause an unnecessary request.
+  const summaryArticlesKey = JSON.stringify(
+    activeSections.map((section) => section.article).sort(),
   );
 
   // Keep each provider's facets, but only expose the facets belonging to the
@@ -319,6 +328,41 @@ const Article1314Explorer = (props) => {
       clearTimeout(timer);
     };
   }, [cycle, selectionsKey]);
+
+  // Summary & insights is one request for the combined explorer. The backend
+  // receives the active record types and returns the union of the three cards
+  // plus only the charts belonging to those record types. It follows filters,
+  // but not pagination or the individual record-card pages.
+  React.useEffect(() => {
+    let cancelled = false;
+    setLoadingSummary(true);
+
+    const timer = setTimeout(() => {
+      fetchExplorer({
+        article: '13/14',
+        cycle,
+        view: 'summary',
+        selections: {
+          ...JSON.parse(selectionsKey),
+          record_types: JSON.parse(summaryArticlesKey),
+        },
+      })
+        .then((response) => {
+          if (!cancelled) setSummary(response.summary || null);
+        })
+        .catch(() => {
+          if (!cancelled) setSummary(null);
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingSummary(false);
+        });
+    }, FETCH_DEBOUNCE);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [cycle, selectionsKey, summaryArticlesKey]);
 
   // Results: only the visible sections are fetched, one page each. Toggling
   // a section back on refetches it from page 0.
@@ -549,6 +593,8 @@ const Article1314Explorer = (props) => {
           </>
         }
       />
+
+      <SummaryInsights summary={summary} loading={loadingSummary} />
 
       <section className="msfd-panel msfd-results">
         <div className="msfd-panel-header msfd-results-header is-actions-only">

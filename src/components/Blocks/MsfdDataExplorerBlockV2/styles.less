@@ -93,6 +93,24 @@
   }
 }
 
+// Both pages of the combined Article 13/14 explorer use the same three-card
+// summary layout. The exceptions page falls back to the article-exceptions
+// class because it shares the article-13 navigation entry.
+.msfd-explorer-v2.article-13,
+.msfd-explorer-v2.article-exceptions {
+  .msfd-summary-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    @media (max-width: 991px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 600px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
 .msfd-explorer-v2.datasets-used {
   &.cycle-2012 .msfd-summary-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
