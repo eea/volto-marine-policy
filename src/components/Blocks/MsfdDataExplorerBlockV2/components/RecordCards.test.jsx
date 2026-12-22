@@ -110,6 +110,10 @@ describe('RecordCards', () => {
       'style',
       expect.stringContaining('--msfd-status-color: #007B6C'),
     );
+    expect(badge).toHaveAttribute(
+      'style',
+      expect.stringContaining('--msfd-status-text-color: #FFFFFF'),
+    );
   });
 
   it('falls back to the palette for an unmapped status label', () => {
@@ -123,6 +127,20 @@ describe('RecordCards', () => {
     expect(screen.getByText('Unheard of')).toHaveAttribute(
       'style',
       expect.stringContaining('--msfd-status-color: #004B7F'),
+    );
+  });
+
+  it('uses dark text on a light status badge', () => {
+    renderCards({
+      columns: [...columns, { key: 'ExceptionType', label: 'Exception type' }],
+      rows: [{ ...rows[0], ExceptionType: cell('Unheard of') }],
+      statusKey: 'ExceptionType',
+      meta: { statusColors: {}, statusPalette: ['#FDAF20'] },
+    });
+
+    expect(screen.getByText('Unheard of')).toHaveAttribute(
+      'style',
+      expect.stringContaining('--msfd-status-text-color: #000000'),
     );
   });
 

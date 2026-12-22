@@ -1,4 +1,9 @@
-import { normalizeStatus, hashStatus, statusColor } from './statusColor';
+import {
+  normalizeStatus,
+  hashStatus,
+  statusColor,
+  statusTextColor,
+} from './statusColor';
 
 const COLORS = {
   started: '#007B6C',
@@ -50,6 +55,13 @@ describe('statusColor', () => {
 
   it('returns null when there is neither a map entry nor a palette', () => {
     expect(statusColor('Unknown', {}, [])).toBeNull();
+  });
+
+  it('chooses contrasting EEA greyscale text for status badge colors', () => {
+    expect(statusTextColor('#004B7F')).toBe('#FFFFFF');
+    expect(statusTextColor('#FDAF20')).toBe('#000000');
+    expect(statusTextColor('#FFFFFF')).toBe('#000000');
+    expect(statusTextColor('not-a-color')).toBeNull();
   });
 
   it('keeps the hash stable across calls (same label, same colour)', () => {

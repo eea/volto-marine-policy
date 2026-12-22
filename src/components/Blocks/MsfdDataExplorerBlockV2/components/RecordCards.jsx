@@ -3,7 +3,7 @@ import { Icon } from 'semantic-ui-react';
 
 import Pagination from './Pagination';
 import PanelLoader from './PanelLoader';
-import { statusColor } from './statusColor';
+import { statusColor, statusTextColor } from './statusColor';
 
 // One reported record (a measure or an exception) rendered as a card: the
 // header shows `<code> - <name>` plus a few chip values, and expanding the
@@ -144,6 +144,9 @@ const RecordCards = ({
               (meta && meta.statusPalette) || [],
             )
           : null;
+        const statusTextTint = statusTint
+          ? statusTextColor(statusTint) || '#FFFFFF'
+          : null;
         // Sections without a status column fall back to a decorative stripe
         // rotating down the list, so neighbouring cards stay distinguishable.
         const palette = (meta && meta.accentPalette) || [];
@@ -197,7 +200,10 @@ const RecordCards = ({
                   title={status.hint || undefined}
                   style={
                     statusTint
-                      ? { '--msfd-status-color': statusTint }
+                      ? {
+                          '--msfd-status-color': statusTint,
+                          '--msfd-status-text-color': statusTextTint,
+                        }
                       : undefined
                   }
                 >

@@ -42,8 +42,74 @@ const EXCEPTION_TYPE_COLORS = {
 };
 
 // Fallback palette for reported labels the maps above do not cover (statuses
-// and exception types are free text, so the list is never complete).
-const STATUS_PALETTE = ['#004B7F', '#007B6C', '#FDAF20', '#B83230', '#753AAD'];
+// and exception types are free text, so the list is never complete). Use the
+// full EEA palette; RecordCards selects a contrasting EEA greyscale text color.
+const STATUS_PALETTE = [
+  // Brown
+  '#FFF6EC',
+  '#FFEDD8',
+  '#E7BC91',
+  '#BC8A5F',
+  '#8B5E34',
+  '#603808',
+  '#3D2201',
+  // Purple
+  '#EFEBF2',
+  '#DFD6E7',
+  '#BEADCE',
+  '#9E84B6',
+  '#753AAD',
+  '#5C3285',
+  '#3C096C',
+  // Red
+  '#FBEEF8',
+  '#F6DDF0',
+  '#E7B2C0',
+  '#D78890',
+  '#C65B59',
+  '#B83230',
+  '#5C1918',
+  // Green
+  '#C8FFF8',
+  '#A0E5DC',
+  '#78CAC0',
+  '#50B0A4',
+  '#289588',
+  '#007B6C',
+  '#005248',
+  // Yellow
+  '#FEF6CD',
+  '#FBEC9B',
+  '#FAD936',
+  '#FAC50D',
+  '#FDAF20',
+  '#FF9933',
+  '#C35527',
+  // Blue
+  '#A0D7FF',
+  '#47B3FF',
+  '#008FF5',
+  '#0079CF',
+  '#006BB8',
+  '#004B7F',
+  '#003052',
+  // Blue-grey
+  '#DAE8F4',
+  '#ACCAE5',
+  '#87A7C3',
+  '#6989A5',
+  '#4C677F',
+  '#3D5265',
+  '#2E3E4C',
+  // Grey
+  '#FFFFFF',
+  '#F9F9F9',
+  '#E6E7E8',
+  '#BCBEC0',
+  '#747678',
+  '#323232',
+  '#000000',
+];
 
 // The two halves of the combined explorer. Each one is a separate backend
 // provider (article 13 = measures, article 14 = exceptions) served by the
@@ -58,6 +124,7 @@ const SECTIONS = [
     key: 'measures',
     article: '13',
     subject: 'Programmes of measures',
+    icon: 'tasks',
     codeKey: 'MeasureCode',
     nameKey: 'MeasureName',
     // the implementation status is the state of a measure: it becomes the
@@ -79,6 +146,7 @@ const SECTIONS = [
     key: 'exceptions',
     article: '14',
     subject: 'Exceptions',
+    icon: 'warning sign',
     codeKey: 'Exception_code',
     nameKey: 'Exception_name',
     // the exception type is the state of an exception: it becomes the card
@@ -143,6 +211,7 @@ const RecordTypeToggles = ({ visible, onToggle }) => (
           aria-pressed={Boolean(visible[section.key])}
           onClick={() => onToggle(section.key)}
         >
+          <Icon name={section.icon} aria-hidden="true" />
           {section.subject}
         </button>
       ))}

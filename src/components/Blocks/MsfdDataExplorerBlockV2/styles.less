@@ -372,6 +372,7 @@
       border-color: @grey-3;
       background: @grey-2;
       color: @grey-4;
+      height: 40px;
 
       &:hover {
         border-color: @grey-3;
@@ -381,7 +382,7 @@
       // inactive record type visibly recedes next to the active one.
       &.is-selected {
         border-color: @grey-0;
-        background: #004c7e;
+        background: #006BB8;
         color: @grey-0;
       }
     }
@@ -2392,7 +2393,7 @@
     border: @border-size-1 solid var(--msfd-status-color, @msfd-border);
     background: var(--msfd-status-color, @msfd-heading);
     // border-radius: @msfd-radius;
-    color: @msfd-surface;
+    color: var(--msfd-status-text-color, @grey-0);
     font-size: @msfd-font-meta;
     font-weight: @font-weight-6;
     line-height: @font-lineheight-1;

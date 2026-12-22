@@ -67,3 +67,26 @@ export const statusColor = (text, colors, fallbackPalette = []) => {
 
   return fallbackPalette[hashStatus(key) % fallbackPalette.length];
 };
+
+// Pick an EEA greyscale text colour for a status badge. Light palette colours
+// need dark text, while dark palette colours need white text; choosing the
+// higher contrast keeps both combinations at WCAG AA for normal text.
+export const statusTextColor = (color) => {
+  const match = /^#([0-9a-f]{6})$/i.exec(color || '');
+
+  if (!match) return null;
+
+  const channels = [0, 2, 4].map((offset) => {
+    const channel = parseInt(match[1].slice(offset, offset + 2), 16) / 255;
+
+    return channel <= 0.04045
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance =
+    0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+  const whiteContrast = 1.05 / (luminance + 0.05);
+  const blackContrast = (luminance + 0.05) / 0.05;
+
+  return blackContrast > whiteContrast ? '#000000' : '#FFFFFF';
+};

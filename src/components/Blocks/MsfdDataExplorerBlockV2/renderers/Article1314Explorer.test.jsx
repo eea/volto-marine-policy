@@ -288,11 +288,18 @@ describe('Article1314Explorer filters lead', () => {
     await screen.findByText('1 Programmes of measures found');
 
     const lead = screen.getByTestId('filters');
+    const measuresButton = screen.getByRole('button', {
+      name: 'Programmes of measures',
+    });
+    const exceptionsButton = screen.getByRole('button', {
+      name: 'Exceptions',
+    });
 
     expect(lead).toContainElement(screen.getByText('MSFD Articles'));
     expect(lead).toContainElement(screen.getByText('Reporting period'));
-    expect(lead).toContainElement(
-      screen.getByRole('button', { name: 'Programmes of measures' }),
-    );
+    expect(lead).toContainElement(measuresButton);
+    expect(lead).toContainElement(exceptionsButton);
+    expect(measuresButton.querySelector('i.icon')).toHaveClass('tasks');
+    expect(exceptionsButton.querySelector('i.icon')).toHaveClass('warning');
   });
 });
