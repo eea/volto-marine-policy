@@ -153,6 +153,22 @@ describe('Article1314Explorer', () => {
     );
   });
 
+  it('uses the selected reporting period for every request', async () => {
+    renderExplorer({ cycle: '2018' });
+
+    await screen.findByText('1 Programmes of measures found');
+
+    expect(fetchExplorer).toHaveBeenCalledWith(
+      expect.objectContaining({ article: '13', cycle: '2018' }),
+    );
+    expect(fetchExplorer).toHaveBeenCalledWith(
+      expect.objectContaining({ article: '14', cycle: '2018' }),
+    );
+    expect(fetchExplorer).toHaveBeenCalledWith(
+      expect.objectContaining({ article: '13/14', cycle: '2018' }),
+    );
+  });
+
   it('merges the filter payloads of both providers', async () => {
     renderExplorer();
 

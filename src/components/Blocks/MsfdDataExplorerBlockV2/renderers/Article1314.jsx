@@ -3,13 +3,13 @@ import LegacyView from '../LegacyView';
 import Article1314Explorer from './Article1314Explorer';
 
 // Reporting periods that have a dedicated backend provider and share the new
-// React explorer. Only the 2024 exercise exists for this pair of articles.
-const SUPPORTED_PERIODS = ['2024'];
+// React explorer.
+const SUPPORTED_PERIODS = ['2024', '2018'];
 
 // Article 13 + 14 dispatcher. Both article pages (Programmes of Measures and
 // Exceptions) host the same combined explorer, which shows the measures and
-// the exceptions of the 2024 exercise as two card lists driven by one shared
-// filter panel.
+// the exceptions of the selected exercise as two card lists driven by one
+// shared filter panel.
 const MsfdDataExplorerArticle1314 = (props) => {
   const cycle = props.cycle || '2024';
 

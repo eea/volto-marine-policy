@@ -27,8 +27,17 @@ describe('Article1314 renderer', () => {
     );
   });
 
-  it('falls back to the legacy explorer for unsupported periods', () => {
+  it('renders the React explorer for the 2018 period', () => {
     render(<Article1314 cycle="2018" />);
+
+    expect(screen.getByTestId('article-1314-explorer')).toHaveTextContent(
+      'Cycle: 2018',
+    );
+    expect(screen.queryByText('Legacy explorer')).not.toBeInTheDocument();
+  });
+
+  it('falls back to the legacy explorer for unsupported periods', () => {
+    render(<Article1314 cycle="2012" />);
 
     expect(screen.getByText('Legacy explorer')).toBeInTheDocument();
     expect(

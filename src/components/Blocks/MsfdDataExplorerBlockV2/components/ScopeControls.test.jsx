@@ -36,6 +36,12 @@ describe('ScopeControls', () => {
     expect(selectedText(container)).toBe('2024 reporting exercise');
   });
 
+  it('offers the 2018 reporting period for Articles 13 and 14', () => {
+    const { container } = renderControls({ cycle: '2018' });
+
+    expect(selectedText(container)).toBe('2018 reporting exercise');
+  });
+
   it('names the period after the article (cycle for Article 4)', () => {
     const { container } = renderControls({
       article: 'marine-units',
